@@ -4,7 +4,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "sqlite"
 }
 
 model MasterArea {
@@ -22,7 +22,7 @@ model PredictionLog {
   prediction_date  DateTime
   volume_ton       Float
   confidence_score Float
-  risk_status      String     @db.VarChar(50)
+  risk_status      String
   createdAt        DateTime   @default(now())
   area             MasterArea @relation(fields: [areaId], references: [id])
 
@@ -42,7 +42,7 @@ model CrowdPermit {
   event_name      String
   event_date      DateTime
   estimated_crowd Int
-  status          String     @db.VarChar(50)
+  status          String
   createdAt       DateTime   @default(now())
   area            MasterArea @relation(fields: [areaId], references: [id])
 
@@ -51,7 +51,7 @@ model CrowdPermit {
 
 model FleetInventory {
   id                     Int    @id @default(autoincrement())
-  truck_type             String
+  truck_type             String @unique
   total_units            Int
   ready_units            Int
   capacity_per_truck_ton Float

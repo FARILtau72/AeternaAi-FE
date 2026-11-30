@@ -1,92 +1,55 @@
-# Waste Management API & Dashboard
+# Aeterna AI — Dasbor Operasional & Perencanaan Armada Sampah DKI Jakarta
 
-A comprehensive waste management solution built for the AI Open Innovation Challenge 2026. This project features a modern, interactive dashboard to monitor waste generation, manage fleet operations, and predict future waste volumes using AI integration.
+> **Catatan Kejujuran Data:** Aplikasi ini terhubung ke layanan AI `waste-prediction-api` yang dilatih dan dievaluasi menggunakan **data simulasi terkalibrasi 44 kecamatan DKI Jakarta (2024–2025)**, bukan data operasional DLH DKI Jakarta atau SIPSN. Seluruh parameter kapasitas truk, ritase, dan timbulan keramaian event berstatus **ASUMSI - BELUM DIVALIDASI** dan dapat diubah langsung oleh operator.
 
-## 🌟 Features
+---
 
-- **Autopilot Operations Dashboard:** Automated predictions based on AI-generated results, enabling proactive decision-making.
-- **Interactive Maps:** Geospatial visualization of waste areas using React-Leaflet, enriched with Open-Meteo weather forecasts and glowing marker animations.
-- **AI-Powered Predictions:** Integration with external AI APIs to forecast waste volumes, confidence scores, and risk status.
-- **News Integration:** Fetches and displays the latest news regarding waste management operations.
-- **Fleet & TPA Management:** Tracks garbage truck inventory and landfill (TPA) capacities.
+## Fitur Utama
 
-## 💻 Tech Stack
+- **Rencana Operasional & Armada 44 Kecamatan (`POST /api/plan` -> `/api/v1/plan`):**
+  - Prediksi kuantil **P10 / P50 / P90**, kebutuhan truk (basis P90 untuk wilayah berisiko), ketersediaan, selisih (surplus/defisit), jendela jadwal pagi/siang/malam, dan saran *angkut lebih awal* H-1.
+  - Tiga skenario tombol cepat: **Hari kerja biasa**, **Hujan lebat**, dan **Libur Natal & Tahun Baru** (`2026-12-24` s.d. `2027-01-01`).
+  - Analisis sensitivitas keramaian event (`±50%`), ekspor **CSV**, dan **ringkasan siap tempel WhatsApp**.
+- **Peta Interaktif 44 Kecamatan & Cuaca Open-Meteo:**
+  - Visualisasi Leaflet seluruh 44 kecamatan DKI Jakarta beserta indikator **Mode Fallback Cuaca** saat Open-Meteo tidak merespons.
+- **Autopilot & Berita (`/analysis` & `/operations`):**
+  - Ringkasan harian top 5 kecamatan beban tertinggi serta umpan berita dengan fallback lokal.
+- **Database Tanpa XAMPP (`Prisma + SQLite / libSQL`):**
+  - Lokal berjalan otomatis dengan berkas `prisma/dev.db` (tanpa MySQL/XAMPP).
+  - Produksi Docker (Hugging Face Spaces / Vercel) mendukung SQLite mandiri (`/tmp/aeterna.db` dengan *auto-bootstrap* + seed 44 kecamatan) atau database persisten jarak jauh **Turso (`libsql://...`)**.
 
-- **Framework:** [Next.js (App Router)](https://nextjs.org/)
-- **Language:** TypeScript
-- **Styling:** Tailwind CSS
-- **Database:** MySQL / TiDB
-- **ORM:** Prisma Client with `@prisma/adapter-mariadb`
-- **Maps:** Leaflet & React-Leaflet
-- **Charts:** Recharts
-- **Icons:** Lucide React
+---
 
-## 🗄️ Database Schema
+## Menjalankan di Lokal
 
-The application is powered by Prisma and includes the following core models:
-- **`MasterArea`**: Locations for waste tracking.
-- **`PredictionLog`**: AI-generated waste volume predictions and risk status.
-- **`TpaFacility`**: TPA (landfill) maximum capacity and current load monitoring.
-- **`CrowdPermit`**: Event permits that might affect daily waste generation.
-- **`FleetInventory`**: Garbage truck availability and capacity.
-- **`OperationalParam`**: Dynamic system configuration parameters.
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Node.js 18+ 
-- npm / yarn / pnpm / bun
-- A MySQL or TiDB Database
-
-### Installation
-
-1. **Clone the repository:**
+1. **Jalankan backend FastAPI (`waste-prediction-api`) di port `8000`:**
    ```bash
-   git clone <repository-url>
-   cd waste-management-api
+   cd ../waste-prediction-api
+   uvicorn app:app --host 127.0.0.1 --port 8000
    ```
-
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-
-3. **Environment Setup:**
-   Copy the example environment file and fill in your credentials.
+2. **Konfigurasi environment `Aeterna-AI`:**
+   Salin `.env.example` menjadi `.env`:
    ```bash
    cp .env.example .env
    ```
-   **Required Variables:**
-   - `DATABASE_URL`: Full connection string for Prisma.
-   - `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`: Database credentials for runtime adapter.
-   - `API_URL`, `API_KEY`: External AI service endpoint and authentication.
-
-4. **Database Setup:**
-   Generate the Prisma client and push the schema to your database.
+   Isi default lokal:
+   - `DATABASE_URL="file:./prisma/dev.db"`
+   - `API_URL="http://127.0.0.1:8000"`
+3. **Inisialisasi Prisma, push skema, seed 44 kecamatan, & jalankan Next.js:**
    ```bash
+   npm install
    npx prisma generate
    npx prisma db push
+   npm run db:seed
+   npm run dev
    ```
-   *(Note: Prisma client is generated in `app/generated/prisma`)*
+   Buka `http://localhost:3000`.
 
-### Running the Application
+---
 
-Start the development server:
+## Deploy ke Hugging Face Spaces
 
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the application.
-
-## 📁 Project Structure
-
-- `/app/api` - Next.js API Routes for backend logic.
-- `/app/operations` - Autopilot Operations Dashboard.
-- `/app/analysis` - AI Prediction and Data Analysis Dashboard.
-- `/app/components` - Reusable UI React components.
-- `/app/hooks` - Custom React hooks for business logic separation.
-- `/prisma` - Database schema and connection configurations.
-- `/services` - External API integration and business logic services.
-
+Tersedia [Dockerfile](Dockerfile) untuk menjalankan `Aeterna-AI` di Hugging Face Spaces (Docker port `7860`):
+- Atur **Variables/Secrets** di Space frontend:
+  - `API_URL`: URL Space backend FastAPI Anda (misal `https://alamdieng-waste-prediction-api.hf.space`).
+  - `DATABASE_URL`: Biarkan default `file:/tmp/aeterna.db` (otomatis bootstrap & seed saat boot) atau isi URL **Turso (`libsql://...`)** + `TURSO_AUTH_TOKEN` agar riwayat prediksi tersimpan permanen lintas restart container.

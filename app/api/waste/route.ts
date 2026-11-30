@@ -1,60 +1,35 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/prisma";
+import { ensureDatabaseReady } from "@/app/lib/bootstrap-db";
+import { KECAMATAN_MAP, classifyAreaRisk } from "@/app/lib/kecamatan-registry";
 import { wasteService } from "@/app/lib/waste-api";
-
-// ─── Types ───────────────────────────────────────────────────────────
 
 interface RequestPayload {
   locationName: string;
-  visitor_count?: number; // legacy
+  visitor_count?: number;
   forecast_days?: number;
   start_date?: string;
   rainfall_mm?: number;
   event_scale?: number;
+  jumlah_jiwa?: number;
   granularity?: "daily" | "hourly";
   model_type?: "chronos" | "gradient_boosting";
 }
 
-interface CoordinateMap {
-  [key: string]: { lat: number; lng: number };
-}
-
-// ─── Constants ───────────────────────────────────────────────────────
-
-const COORDINATE_MAP: CoordinateMap = {
-  JIS:      { lat: -6.1214, lng: 106.883 },
-  GBK:      { lat: -6.2185, lng: 106.8018 },
-  "Ice BSD": { lat: -6.3006, lng: 106.6523 },
-};
-
-const DEFAULT_COORDINATES = { lat: -6.2088, lng: 106.8456 };
-
-// ─── Helpers ─────────────────────────────────────────────────────────
-
 function resolveCoordinates(locationName: string) {
-  return COORDINATE_MAP[locationName] ?? DEFAULT_COORDINATES;
+  const meta = KECAMATAN_MAP[locationName];
+  if (meta) return { lat: meta.latitude, lng: meta.longitude };
+  return { lat: -6.2088, lng: 106.8456 };
 }
-
-function determineRiskStatus(volumeTon: number): string {
-  if (volumeTon > 10) return "HIGH";
-  if (volumeTon > 5) return "MEDIUM";
-  return "LOW";
-}
-
-// ─── POST Handler ────────────────────────────────────────────────────
 
 export async function POST(request: Request) {
   try {
-    // 1. Parse & validate request body
     let body: RequestPayload;
     try {
       body = await request.json();
     } catch {
       return NextResponse.json(
-        {
-          status: "error",
-          message: "Invalid JSON payload. Expected a valid JSON body.",
-        },
+        { status: "error", message: "Payload JSON tidak valid." },
         { status: 400 }
       );
     }
@@ -66,25 +41,19 @@ export async function POST(request: Request) {
       start_date,
       rainfall_mm,
       event_scale,
+      jumlah_jiwa,
       granularity,
       model_type,
     } = body;
 
     if (!locationName || typeof locationName !== "string") {
       return NextResponse.json(
-        {
-          status: "error",
-          message:
-            "Missing or invalid 'locationName'. Expected a non-empty string.",
-        },
+        { status: "error", message: "Field 'locationName' wajib diisi." },
         { status: 400 }
       );
     }
 
-    // 2. Resolve coordinates
     const coordinates = resolveCoordinates(locationName);
-
-    // 3. Call the waste prediction service
     const predictionResponse = await wasteService.predict({
       locationName,
       visitor_count,
@@ -92,141 +61,129 @@ export async function POST(request: Request) {
       start_date,
       rainfall_mm,
       event_scale,
+      jumlah_jiwa,
       granularity,
-      model_type,
+      model_type: model_type ?? "gradient_boosting",
     });
-
-    if (!predictionResponse.success) {
-      return NextResponse.json(
-        {
-          status: "error",
-          message: "Prediction service returned an unsuccessful result.",
-        },
-        { status: 502 }
-      );
-    }
 
     const prediction = predictionResponse.prediction;
+    const riskStatus =
+      prediction.risk_status || classifyAreaRisk(prediction.total_volume_ton, locationName);
 
-    // 4. Check if the area is registered in MasterArea
-    let masterArea = await prisma.masterArea.findUnique({
-      where: { name: locationName },
-    });
+    let dbSynced = false;
+    let isAreaRegistered = false;
+    let databaseLog: Record<string, unknown> | null = null;
 
-    const isAreaRegistered = masterArea !== null;
+    try {
+      const dbReady = await ensureDatabaseReady();
+      if (dbReady) {
+        let masterArea = await prisma.masterArea.findUnique({
+          where: { name: locationName },
+        });
+        isAreaRegistered = masterArea !== null;
 
-    // Auto-register the area if it doesn't exist
-    if (!masterArea) {
-      masterArea = await prisma.masterArea.create({
-        data: {
-          name: locationName,
-          latitude: coordinates.lat,
-          longitude: coordinates.lng,
-        },
-      });
-    }
+        if (!masterArea) {
+          masterArea = await prisma.masterArea.create({
+            data: {
+              name: locationName,
+              latitude: coordinates.lat,
+              longitude: coordinates.lng,
+            },
+          });
+        }
 
-    // 5. Determine risk status
-    const riskStatus = determineRiskStatus(prediction.total_volume_ton);
+        const today = new Date();
+        today.setUTCHours(0, 0, 0, 0);
+        const tomorrow = new Date(today);
+        tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
 
-    // 6. Save prediction to the database (AI-First with Upsert Fallback to prevent Unique Constraint errors)
-    const today = new Date();
-    today.setUTCHours(0, 0, 0, 0);
-    const tomorrow = new Date(today);
-    tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
-
-    const existingLog = await prisma.predictionLog.findFirst({
-      where: {
-        areaId: masterArea.id,
-        prediction_date: {
-          gte: today,
-          lt: tomorrow,
-        },
-      },
-    });
-
-    let predictionLog;
-    if (existingLog) {
-      predictionLog = await prisma.predictionLog.update({
-        where: { id: existingLog.id },
-        data: {
-          volume_ton: prediction.total_volume_ton,
-          confidence_score: prediction.confidence_score ?? 0,
-          risk_status: riskStatus,
-        },
-      });
-    } else {
-      predictionLog = await prisma.predictionLog.create({
-        data: {
-          areaId: masterArea.id,
-          prediction_date: new Date(),
-          volume_ton: prediction.total_volume_ton,
-          confidence_score: prediction.confidence_score ?? 0,
-          risk_status: riskStatus,
-        },
-      });
-    }
-
-    // 7. Build and return the success response
-    const generatedAt = new Date().toISOString();
-
-    // Use all daily results if available (multi-day forecast), otherwise fall back to day-1 wrapped in array
-    const allDailyResults = predictionResponse.all_results && predictionResponse.all_results.length > 0
-      ? predictionResponse.all_results
-      : [
-          {
-            total_volume_ton: prediction.total_volume_ton,
-            organic_waste_ton: prediction.organic_waste_ton,
-            plastic_waste_ton: prediction.plastic_waste_ton,
-            paper_waste_ton: prediction.paper_waste_ton,
-            glass_waste_ton: prediction.glass_waste_ton,
-            metal_waste_ton: prediction.metal_waste_ton,
-            textile_waste_ton: prediction.textile_waste_ton,
-            other_waste_ton: prediction.other_waste_ton,
-            recommended_trucks: prediction.recommended_trucks,
-            risk_status: prediction.risk_status || riskStatus,
-            event_info: prediction.event_info,
-            location: locationName,
+        const existingLog = await prisma.predictionLog.findFirst({
+          where: {
+            areaId: masterArea.id,
+            prediction_date: { gte: today, lt: tomorrow },
           },
-        ];
+        });
+
+        const savedLog = existingLog
+          ? await prisma.predictionLog.update({
+              where: { id: existingLog.id },
+              data: {
+                volume_ton: prediction.total_volume_ton,
+                confidence_score: prediction.confidence_score ?? 0.9,
+                risk_status: riskStatus,
+              },
+            })
+          : await prisma.predictionLog.create({
+              data: {
+                areaId: masterArea.id,
+                prediction_date: new Date(),
+                volume_ton: prediction.total_volume_ton,
+                confidence_score: prediction.confidence_score ?? 0.9,
+                risk_status: riskStatus,
+              },
+            });
+
+        dbSynced = true;
+        databaseLog = {
+          id: savedLog.id,
+          areaId: savedLog.areaId,
+          prediction_date: savedLog.prediction_date.toISOString(),
+          volume_ton: savedLog.volume_ton,
+          confidence_score: savedLog.confidence_score,
+          risk_status: savedLog.risk_status,
+          created_at: savedLog.createdAt.toISOString(),
+        };
+      }
+    } catch (dbErr) {
+      console.warn("[POST /api/waste] Gagal mencatat ke Prisma, hasil prediksi tetap dikembalikan:", dbErr);
+    }
+
+    const allDailyResults =
+      predictionResponse.all_results && predictionResponse.all_results.length > 0
+        ? predictionResponse.all_results
+        : [
+            {
+              total_volume_ton: prediction.total_volume_ton,
+              organic_waste_ton: prediction.organic_waste_ton,
+              plastic_waste_ton: prediction.plastic_waste_ton,
+              paper_waste_ton: prediction.paper_waste_ton,
+              glass_waste_ton: prediction.glass_waste_ton,
+              metal_waste_ton: prediction.metal_waste_ton,
+              textile_waste_ton: prediction.textile_waste_ton,
+              other_waste_ton: prediction.other_waste_ton,
+              recommended_trucks: prediction.recommended_trucks,
+              risk_status: riskStatus,
+              event_info: prediction.event_info,
+              location: locationName,
+            },
+          ];
 
     return NextResponse.json(
       {
         status: "success",
-        message: predictionResponse.message || "Prediction completed successfully",
+        message: predictionResponse.message || "Prediksi selesai (data simulasi).",
         confidence_score: prediction.confidence_score,
-        generated_at: generatedAt,
+        generated_at: new Date().toISOString(),
+        db_synced: dbSynced,
         data: {
           location: locationName,
           is_area_registered: isAreaRegistered,
           coordinates,
           prediction_results: allDailyResults,
           logistics_plan: predictionResponse.logistics,
-          database_log: {
-            id: predictionLog.id,
-            areaId: predictionLog.areaId,
-            prediction_date: predictionLog.prediction_date.toISOString(),
-            volume_ton: predictionLog.volume_ton,
-            confidence_score: predictionLog.confidence_score,
-            risk_status: predictionLog.risk_status,
-            created_at: predictionLog.createdAt.toISOString(),
-          },
+          database_log: databaseLog,
         },
       },
       { status: 200 }
     );
   } catch (error) {
-    console.error("[POST /api/waste] Unhandled error:", error);
-
+    console.error("[POST /api/waste] Error:", error);
     return NextResponse.json(
       {
         status: "error",
-        message:
-          process.env.NODE_ENV === "development"
-            ? `Internal server error: ${error instanceof Error ? error.message : String(error)}`
-            : "Internal server error. Please try again later.",
+        message: error instanceof Error ? error.message : "Terjadi kesalahan saat memanggil layanan AI.",
       },
-      { status: 500 }
+      { status: 502 }
     );
   }
 }

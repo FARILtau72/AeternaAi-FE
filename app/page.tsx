@@ -1,27 +1,42 @@
 "use client";
 
+import { useState } from "react";
 import dynamic from "next/dynamic";
+import { ClipboardList, SlidersHorizontal } from "lucide-react";
 import { useDashboard } from "@/app/hooks/useDashboard";
 import DashboardTopBar from "@/app/components/DashboardTopBar";
 import PredictionPanel from "@/app/components/PredictionPanel";
+import RencanaOperasionalPanel from "@/app/components/RencanaOperasionalPanel";
+import { DataHonestyBanner, DataHonestyFooter } from "@/app/components/DataHonestyBanner";
 
 const MapSkeleton = () => (
-  <div style={{
-    height: 340, borderRadius: "var(--radius-lg)",
-    background: "var(--bg-card)", border: "1px solid var(--border-primary)",
-    display: "flex", alignItems: "center", justifyContent: "center",
-    color: "var(--text-muted)", fontSize: 13,
-  }}>
-    Memuat Peta...
+  <div
+    style={{
+      height: 340,
+      borderRadius: "var(--radius-lg)",
+      background: "var(--bg-card)",
+      border: "1px solid var(--border-primary)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      color: "var(--text-muted)",
+      fontSize: 13,
+    }}
+  >
+    Memuat Peta DKI Jakarta...
   </div>
 );
 
 const ResultsSkeleton = () => (
-  <div style={{
-    height: 200, borderRadius: "var(--radius-lg)",
-    background: "var(--bg-card)", border: "1px solid var(--border-primary)",
-    marginBottom: 24,
-  }} />
+  <div
+    style={{
+      height: 200,
+      borderRadius: "var(--radius-lg)",
+      background: "var(--bg-card)",
+      border: "1px solid var(--border-primary)",
+      marginBottom: 24,
+    }}
+  />
 );
 
 const InteractiveMap = dynamic(() => import("@/app/components/InteractiveMap"), {
@@ -37,8 +52,7 @@ const DecisionSupportPanel = dynamic(() => import("@/app/components/DecisionSupp
   loading: () => <ResultsSkeleton />,
 });
 
-/* ─── Smooth Scroll Helper ──────────────────────────────────────── */
-function smoothScrollTo(targetId: string, duration = 900) {
+function smoothScrollTo(targetId: string, duration = 700) {
   const target = document.getElementById(targetId);
   if (!target) return;
   const start = window.scrollY;
@@ -56,72 +70,108 @@ function smoothScrollTo(targetId: string, duration = 900) {
   requestAnimationFrame(step);
 }
 
-/* ─── Page ──────────────────────────────────────────────────────── */
 export default function DashboardPage() {
   const dashboard = useDashboard();
+  const [activeTab, setActiveTab] = useState<"plan" | "predict">("plan");
 
   return (
     <div className="page-content">
-      {/* Top Bar */}
       <DashboardTopBar />
+      <DataHonestyBanner />
 
-      {/* Map — wrapper reserves space to prevent CLS */}
-      <div style={{ marginBottom: 24, minHeight: 340 }}>
+      {/* Peta Interaktif 44 Kecamatan */}
+      <div style={{ marginBottom: 20, minHeight: 340 }}>
         <InteractiveMap
           selectedLocation={dashboard.location}
           onSelectLocation={(name) => {
             dashboard.setLocation(name);
-            smoothScrollTo("prediction-parameters");
+            smoothScrollTo("dashboard-workspace");
           }}
         />
       </div>
 
-      {/* Prediction Parameters */}
-      <PredictionPanel
-        areas={dashboard.areas}
-        location={dashboard.location}
-        setLocation={dashboard.setLocation}
-        modelType={dashboard.modelType}
-        setModelType={dashboard.setModelType}
-        granularity={dashboard.granularity}
-        setGranularity={dashboard.setGranularity}
-        forecastDays={dashboard.forecastDays}
-        setForecastDays={dashboard.setForecastDays}
-        rainfallMm={dashboard.rainfallMm}
-        setRainfallMm={dashboard.setRainfallMm}
-        eventScale={dashboard.eventScale}
-        setEventScale={dashboard.setEventScale}
-        isLoading={dashboard.isLoading}
-        error={dashboard.error}
-        onPredict={dashboard.handlePredict}
-      />
-
-      {/* Prediction Results */}
-      <PredictionResults
-        wasteBreakdown={dashboard.wasteBreakdown}
-        riskDonutData={dashboard.riskDonutData}
-        riskStatusText={dashboard.riskStatusText}
-        predictionData={dashboard.predictionData}
-        totalVolume={dashboard.totalVolume}
-        staffCount={dashboard.staffCount}
-        manHours={dashboard.manHours}
-        recommendedTrucks={dashboard.recommendedTrucks}
-        isLoading={dashboard.isLoading}
-      />
-
-      {/* Decision Support Cards */}
-      <DecisionSupportPanel dashboard={dashboard} />
-
-      {/* Export Button */}
-      <div style={{ marginTop: 24, display: "flex", justifyContent: "flex-start" }}>
+      {/* Switcher Tab Utama */}
+      <div
+        id="dashboard-workspace"
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: 10,
+          marginBottom: 18,
+          borderBottom: "1px solid var(--border-primary)",
+          paddingBottom: 12,
+        }}
+      >
         <button
-          className="btn"
-          style={{ padding: "10px 24px" }}
-          onClick={dashboard.generateNewReport}
+          type="button"
+          className={`btn ${activeTab === "plan" ? "btn-primary" : ""}`}
+          onClick={() => setActiveTab("plan")}
         >
-          Export Report
+          <ClipboardList size={15} />
+          Rencana Operasional (44 Kecamatan)
+        </button>
+        <button
+          type="button"
+          className={`btn ${activeTab === "predict" ? "btn-primary" : ""}`}
+          onClick={() => setActiveTab("predict")}
+        >
+          <SlidersHorizontal size={15} />
+          Simulasi Detail Kecamatan &amp; Ekspor Excel
         </button>
       </div>
+
+      {activeTab === "plan" ? (
+        <RencanaOperasionalPanel selectedLocation={dashboard.location} />
+      ) : (
+        <>
+          <PredictionPanel
+            areas={dashboard.areas}
+            location={dashboard.location}
+            setLocation={dashboard.setLocation}
+            startDate={dashboard.startDate}
+            setStartDate={dashboard.setStartDate}
+            modelType={dashboard.modelType}
+            setModelType={dashboard.setModelType}
+            granularity={dashboard.granularity}
+            setGranularity={dashboard.setGranularity}
+            forecastDays={dashboard.forecastDays}
+            setForecastDays={dashboard.setForecastDays}
+            rainfallMm={dashboard.rainfallMm}
+            setRainfallMm={dashboard.setRainfallMm}
+            eventScale={dashboard.eventScale}
+            setEventScale={dashboard.setEventScale}
+            isLoading={dashboard.isLoading}
+            error={dashboard.error}
+            onPredict={dashboard.handlePredict}
+          />
+
+          <PredictionResults
+            wasteBreakdown={dashboard.wasteBreakdown}
+            riskDonutData={dashboard.riskDonutData}
+            riskStatusText={dashboard.riskStatusText}
+            predictionData={dashboard.predictionData}
+            totalVolume={dashboard.totalVolume}
+            staffCount={dashboard.staffCount}
+            manHours={dashboard.manHours}
+            recommendedTrucks={dashboard.recommendedTrucks}
+            isLoading={dashboard.isLoading}
+          />
+
+          <DecisionSupportPanel dashboard={dashboard} />
+
+          <div style={{ marginTop: 24, display: "flex", justifyContent: "flex-start" }}>
+            <button
+              className="btn"
+              style={{ padding: "10px 24px" }}
+              onClick={dashboard.generateNewReport}
+            >
+              Ekspor Laporan Excel (.xlsx)
+            </button>
+          </div>
+        </>
+      )}
+
+      <DataHonestyFooter />
     </div>
   );
 }

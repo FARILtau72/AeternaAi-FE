@@ -1,25 +1,29 @@
+import path from "node:path";
+import { PrismaLibSql } from "@prisma/adapter-libsql";
 import { PrismaClient } from "../generated/prisma/client";
-import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 
-// Prevent multiple Prisma Client instances in development
-// https://www.prisma.io/docs/orm/more/help-and-troubleshooting/nextjs-help
+export function resolveLibSqlConfig(): { url: string; authToken?: string } {
+  const rawUrl = (process.env.DATABASE_URL || "file:./prisma/dev.db").trim();
+  const authToken = process.env.TURSO_AUTH_TOKEN?.trim() || undefined;
 
-function createPrismaClient(): PrismaClient {
-  if (!process.env.DB_HOST && process.env.NODE_ENV !== "development") {
-    console.error("CRITICAL ERROR: DB_HOST is missing in environment variables. Vercel deployment will fail to connect.");
+  if (rawUrl.startsWith("file:")) {
+    const filePart = rawUrl.slice("file:".length);
+    // Keep absolute paths intact; resolve relative paths against project root
+    const isAbsPosix = filePart.startsWith("/");
+    const isAbsWin = /^[A-Za-z]:[\\/]/.test(filePart);
+    const resolved =
+      isAbsPosix || isAbsWin
+        ? filePart
+        : path.resolve(/*turbopackIgnore: true*/ process.cwd(), filePart);
+    return { url: `file:${resolved.replace(/\\/g, "/")}` };
   }
 
-  const adapter = new PrismaMariaDb({
-    host: process.env.DB_HOST ?? "localhost",
-    port: Number(process.env.DB_PORT ?? 4000),
-    user: process.env.DB_USER ?? "root",
-    password: process.env.DB_PASSWORD ?? "",
-    database: process.env.DB_NAME ?? "waste_management_db",
-    connectionLimit: 30,
-    connectTimeout: 20000,
-    ssl: true
-  });
+  return { url: rawUrl, authToken };
+}
 
+function createPrismaClient(): PrismaClient {
+  const config = resolveLibSqlConfig();
+  const adapter = new PrismaLibSql(config);
   return new PrismaClient({ adapter });
 }
 

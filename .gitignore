@@ -44,3 +44,11 @@ next-env.d.ts
 /app/generated/prisma
 
 .vercel
+
+# local sqlite database files
+/prisma/*.db
+/prisma/*.db-*
+*.db
+*.db-journal
+*.db-wal
+*.db-shm

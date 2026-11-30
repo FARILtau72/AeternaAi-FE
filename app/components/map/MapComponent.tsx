@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import type { AutopilotLocation } from "@/app/lib/types";
 
-// Fix Leaflet's default icon path issues
 const DefaultIcon = L.icon({
   iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
   iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
@@ -19,7 +19,6 @@ const DefaultIcon = L.icon({
 
 L.Marker.prototype.options.icon = DefaultIcon;
 
-// Custom Marker based on status
 const createCustomIcon = (color: string) => {
   const hex = color.replace("#", "");
   return L.divIcon({
@@ -54,20 +53,38 @@ function ChangeView({ center, zoom }: { center: [number, number]; zoom: number }
   return null;
 }
 
-export default function MapComponent({ locations }: { locations: any[] }) {
-  const [isMounted, setIsMounted] = useState(false);
+const emptySubscribe = () => () => {};
 
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
+export default function MapComponent({ locations }: { locations: AutopilotLocation[] }) {
+  const isMounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   if (!isMounted) {
-    return <div style={{ height: "400px", width: "100%", background: "#1e293b", borderRadius: "10px", display: "flex", alignItems: "center", justifyContent: "center", color: "#a0aec0" }}>Memuat Peta...</div>;
+    return (
+      <div
+        style={{
+          height: "400px",
+          width: "100%",
+          background: "#1e293b",
+          borderRadius: "10px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          color: "#a0aec0",
+        }}
+      >
+        Memuat Peta...
+      </div>
+    );
   }
 
-  const center: [number, number] = locations.length > 0 && locations[0].latitude 
-    ? [locations[0].latitude, locations[0].longitude] 
-    : [-6.200000, 106.816666]; // Default to Jakarta
+  const center: [number, number] =
+    locations.length > 0 && locations[0].latitude && locations[0].longitude
+      ? [locations[0].latitude, locations[0].longitude]
+      : [-6.2, 106.816666];
 
   return (
     <MapContainer
@@ -83,15 +100,15 @@ export default function MapComponent({ locations }: { locations: any[] }) {
       />
       {locations.map((loc, index) => {
         if (!loc.latitude || !loc.longitude) return null;
-        
-        let markerColor = "#4299e1"; // Blue default
+
+        let markerColor = "#4299e1";
         if (loc.status === "CRITICAL" || loc.status === "DANGER") markerColor = "#f56565";
         else if (loc.status === "WARNING" || loc.status === "WASPADA") markerColor = "#ecc94b";
         else if (loc.status === "SAFE" || loc.status === "AMAN") markerColor = "#48bb78";
 
         return (
-          <Marker 
-            key={index} 
+          <Marker
+            key={index}
             position={[loc.latitude, loc.longitude]}
             icon={createCustomIcon(markerColor)}
           >
@@ -107,7 +124,7 @@ export default function MapComponent({ locations }: { locations: any[] }) {
                     <span>Trucks:</span> <strong>{loc.trucks}</strong>
                   </div>
                   <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span>Status:</span> 
+                    <span>Status:</span>
                     <strong style={{ color: markerColor }}>{loc.status}</strong>
                   </div>
                 </div>
