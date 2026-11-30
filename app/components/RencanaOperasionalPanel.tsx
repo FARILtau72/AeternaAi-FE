@@ -44,23 +44,66 @@ function buildRequestPayload(form: PlanFormState) {
   };
 }
 
-const INITIAL_FORM = (): PlanFormState => ({
-  skenario: "hari_kerja_biasa",
-  kecamatan: "all",
-  tanggal_mulai: getTodayJakartaIso(),
-  horizon_hari: 7,
-  curah_hujan_mm: "",
-  kelas_event: "tidak_ada",
-  kehadiran_kustom: "",
-  nama_event: "",
-  sertakan_kalender_2026: true,
-  kapasitas_truk_ton: 8,
-  ritase_per_truk_per_hari: 2,
-  armada_tersedia_global: 640,
-});
+const INITIAL_FORM = (
+  preset: "hari_kerja_biasa" | "hujan_lebat" | "libur_nataru" = "hari_kerja_biasa"
+): PlanFormState => {
+  const today = getTodayJakartaIso();
+  if (preset === "hujan_lebat") {
+    return {
+      skenario: "hujan_lebat",
+      kecamatan: "all",
+      tanggal_mulai: today,
+      horizon_hari: 7,
+      curah_hujan_mm: "45",
+      kelas_event: "tidak_ada",
+      kehadiran_kustom: "",
+      nama_event: "",
+      sertakan_kalender_2026: true,
+      kapasitas_truk_ton: 8,
+      ritase_per_truk_per_hari: 2,
+      armada_tersedia_global: 640,
+    };
+  }
+  if (preset === "libur_nataru") {
+    return {
+      skenario: "libur_nataru",
+      kecamatan: "all",
+      tanggal_mulai: "2026-12-24",
+      horizon_hari: 9,
+      curah_hujan_mm: "",
+      kelas_event: "besar",
+      kehadiran_kustom: "",
+      nama_event: "Perayaan Natal & Tahun Baru Jakarta",
+      sertakan_kalender_2026: true,
+      kapasitas_truk_ton: 8,
+      ritase_per_truk_per_hari: 2,
+      armada_tersedia_global: 640,
+    };
+  }
+  return {
+    skenario: "hari_kerja_biasa",
+    kecamatan: "all",
+    tanggal_mulai: today,
+    horizon_hari: 7,
+    curah_hujan_mm: "",
+    kelas_event: "tidak_ada",
+    kehadiran_kustom: "",
+    nama_event: "",
+    sertakan_kalender_2026: true,
+    kapasitas_truk_ton: 8,
+    ritase_per_truk_per_hari: 2,
+    armada_tersedia_global: 640,
+  };
+};
 
-export default function RencanaOperasionalPanel({ selectedLocation }: { selectedLocation?: string }) {
-  const [form, setForm] = useState<PlanFormState>(INITIAL_FORM);
+export default function RencanaOperasionalPanel({
+  selectedLocation,
+  initialScenario = "hari_kerja_biasa",
+}: {
+  selectedLocation?: string;
+  initialScenario?: "hari_kerja_biasa" | "hujan_lebat" | "libur_nataru";
+}) {
+  const [form, setForm] = useState<PlanFormState>(() => INITIAL_FORM(initialScenario));
   const [planData, setPlanData] = useState<OperationalPlanResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isExporting, setIsExporting] = useState(false);
@@ -86,7 +129,7 @@ export default function RencanaOperasionalPanel({ selectedLocation }: { selected
 
   useEffect(() => {
     let active = true;
-    const payload = buildRequestPayload(INITIAL_FORM());
+    const payload = buildRequestPayload(INITIAL_FORM(initialScenario));
     fetchOperationalPlan(payload)
       .then((data) => {
         if (active) {
@@ -105,7 +148,7 @@ export default function RencanaOperasionalPanel({ selectedLocation }: { selected
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialScenario]);
 
   const handleApplyScenario = (preset: "hari_kerja_biasa" | "hujan_lebat" | "libur_nataru") => {
     const today = getTodayJakartaIso();

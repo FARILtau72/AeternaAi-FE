@@ -31,7 +31,7 @@ export default async function OperationsPage() {
     {
       title: "Catatan Demo Day: Data Operasional DLH & Pilot Kalibrasi Lapangan",
       source: "Aeterna AI",
-      url: "/",
+      url: "/dashboard",
       date_fetched: new Date().toISOString().slice(0, 10),
       summary:
         "Model prediksi di dashboard memakai data simulasi terkalibrasi; akurasi lapangan menunggu integrasi data timbangan resmi DLH.",

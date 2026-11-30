@@ -26,7 +26,7 @@ export function DataHonestyBanner() {
           Data simulasi terkalibrasi, bukan data operasional DLH.
         </strong>{" "}
         <span style={{ color: "var(--text-secondary)" }}>
-          Seluruh metrik evaluasi hanya berlaku pada data simulasi 44 kecamatan DKI Jakarta (2024–2025).
+          Seluruh metrik evaluasi hanya berlaku pada data simulasi 44 kecamatan DKI Jakarta (2024-2025).
           Parameter kapasitas truk, ritase, dan timbulan pengunjung berstatus{" "}
           <strong style={{ color: "var(--text-primary)" }}>ASUMSI - BELUM DIVALIDASI</strong>{" "}
           dan dapat diubah langsung oleh operator.
@@ -55,7 +55,7 @@ export function DataHonestyFooter() {
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <Info size={14} style={{ color: "var(--accent-green)", flexShrink: 0 }} />
         <span>
-          <strong>Aeterna AI</strong> — Data simulasi terkalibrasi, bukan data operasional DLH.
+          <strong>Aeterna AI</strong>: Data simulasi terkalibrasi, bukan data operasional DLH.
         </span>
       </div>
       <span>
@@ -64,4 +64,3 @@ export function DataHonestyFooter() {
     </footer>
   );
 }
-

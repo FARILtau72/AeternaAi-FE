@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, BarChart3, Newspaper, Recycle } from "lucide-react";
+import { Home, LayoutDashboard, BarChart3, Newspaper, Recycle } from "lucide-react";
 
 const navItems = [
-  { href: "/", label: "Dasbor & Rencana", icon: LayoutDashboard },
+  { href: "/", label: "Beranda", icon: Home },
+  { href: "/dashboard", label: "Rencana & Simulasi", icon: LayoutDashboard },
   { href: "/analysis", label: "Autopilot", icon: BarChart3 },
   { href: "/operations", label: "Berita", icon: Newspaper },
 ];
@@ -14,8 +15,8 @@ export default function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="w-full md:w-[220px] md:min-w-[220px] h-auto md:h-screen sticky top-0 flex flex-col bg-[var(--bg-sidebar)] border-b md:border-b-0 md:border-r border-[var(--border-primary)] py-4 md:py-6 z-50">
-      <div className="px-5 mb-4 md:mb-8 flex items-center gap-2.5">
+    <aside className="w-full md:w-[224px] md:min-w-[224px] h-auto md:h-screen sticky top-0 flex flex-col bg-[var(--bg-sidebar)] border-b md:border-b-0 md:border-r border-[var(--border-primary)] py-4 md:py-6 z-50">
+      <Link href="/" prefetch={false} className="px-5 mb-4 md:mb-8 flex items-center gap-2.5 no-underline">
         <div className="w-[36px] h-[36px] rounded-[var(--radius-md)] bg-[var(--accent-green-dim)] flex items-center justify-center text-[var(--accent-green)]">
           <Recycle size={20} />
         </div>
@@ -27,9 +28,12 @@ export default function Sidebar() {
             Simulasi 44 Kec. DKI
           </div>
         </div>
-      </div>
+      </Link>
 
-      <nav className="flex-1 flex flex-row md:flex-col gap-2 px-2.5 overflow-x-auto overflow-y-hidden md:overflow-visible no-scrollbar">
+      <nav
+        aria-label="Navigasi utama"
+        className="flex-1 flex flex-row md:flex-col gap-2 px-2.5 overflow-x-auto overflow-y-hidden md:overflow-visible no-scrollbar"
+      >
         {navItems.map((item) => {
           const isActive = pathname === item.href;
           const Icon = item.icon;
@@ -38,7 +42,7 @@ export default function Sidebar() {
               key={item.href}
               href={item.href}
               prefetch={false}
-              className={`flex items-center gap-3 py-2.5 px-3.5 rounded-[var(--radius-md)] text-[13px] transition-all duration-200 no-underline whitespace-nowrap ${
+              className={`min-h-[44px] flex items-center gap-3 py-2.5 px-3.5 rounded-[var(--radius-md)] text-[13px] transition-all duration-200 no-underline whitespace-nowrap ${
                 isActive
                   ? "font-semibold text-[var(--accent-green)] bg-[var(--accent-green-dim)] border-b-[3px] md:border-b-0 md:border-l-[3px] border-[var(--accent-green)]"
                   : "font-normal text-[var(--text-secondary)] bg-transparent border-b-[3px] md:border-b-0 md:border-l-[3px] border-transparent hover:text-[var(--text-primary)] hover:bg-[rgba(255,255,255,0.03)]"

@@ -6,7 +6,8 @@
 
 ## Fitur Utama
 
-- **Rencana Operasional & Armada 44 Kecamatan (`POST /api/plan` -> `/api/v1/plan`):**
+- **Beranda Eksekutif (`/`):** Ringkasan masalah operasional, status kesehatan mesin AI & Prisma SQLite secara langsung, tiga peluncur skenario demo cepat, ilustrasi siklus beban harian TPS, dan tabel evaluasi jujur berbasis data simulasi.
+- **Rencana Operasional & Armada 44 Kecamatan (`/dashboard`, `POST /api/plan` -> `/api/v1/plan`):**
   - Prediksi kuantil **P10 / P50 / P90**, kebutuhan truk (basis P90 untuk wilayah berisiko), ketersediaan, selisih (surplus/defisit), jendela jadwal pagi/siang/malam, dan saran *angkut lebih awal* H-1.
   - Tiga skenario tombol cepat: **Hari kerja biasa**, **Hujan lebat**, dan **Libur Natal & Tahun Baru** (`2026-12-24` s.d. `2027-01-01`).
   - Analisis sensitivitas keramaian event (`±50%`), ekspor **CSV**, dan **ringkasan siap tempel WhatsApp**.

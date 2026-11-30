@@ -13,8 +13,8 @@
   --border-light: #243b56;
 
   --text-primary: #e8edf3;
-  --text-secondary: #8899aa;
-  --text-muted: #5a6f85;
+  --text-secondary: #9fb0c2;
+  --text-muted: #8fa3b8;
   --text-heading: #ffffff;
 
   --accent-green: #2dd4a8;
@@ -265,8 +265,10 @@ body {
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 8px 18px;
+  min-height: 44px;
+  padding: 9px 18px;
   border-radius: var(--radius-md);
   font-size: 13px;
   font-weight: 500;
@@ -275,6 +277,15 @@ body {
   border: 1px solid var(--border-primary);
   background: var(--bg-card);
   color: var(--text-primary);
+  text-decoration: none;
+}
+.btn:focus-visible,
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
 }
 .btn:hover {
   border-color: var(--border-light);
