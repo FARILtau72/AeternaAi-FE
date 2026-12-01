@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { wasteService, type OperationalPlanRequestPayload } from "@/app/lib/waste-api";
 
+export const maxDuration = 60;
+
 export async function POST(request: Request) {
   try {
     const body: OperationalPlanRequestPayload = await request.json();

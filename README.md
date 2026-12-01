@@ -54,3 +54,16 @@ Tersedia [Dockerfile](Dockerfile) untuk menjalankan `Aeterna-AI` di Hugging Face
 - Atur **Variables/Secrets** di Space frontend:
   - `API_URL`: URL Space backend FastAPI Anda (misal `https://alamdieng-waste-prediction-api.hf.space`).
   - `DATABASE_URL`: Biarkan default `file:/tmp/aeterna.db` (otomatis bootstrap & seed saat boot) atau isi URL **Turso (`libsql://...`)** + `TURSO_AUTH_TOKEN` agar riwayat prediksi tersimpan permanen lintas restart container.
+
+---
+
+## Deploy Frontend di Vercel + Engine di Hugging Face Spaces
+
+1. **Pastikan Engine AI hidup di Hugging Face Spaces (`ALAMDIENG/waste-prediction-api`):**
+   - URL endpoint Space: `https://alamdieng-waste-prediction-api.hf.space`
+   - Disarankan menambahkan Space variable `DISABLE_CHRONOS_STARTUP=1` pada Space backend apabila hanya memakai `StackingRegressor` agar cold start cepat dan hemat RAM.
+2. **Push repo `Aeterna-AI` ke GitHub (branch `main` atau `demo-polish`).**
+3. **Import repo GitHub ke Vercel dan isi Environment Variables di Vercel Project Settings:**
+   - `API_URL` = `https://alamdieng-waste-prediction-api.hf.space`
+   - `DATABASE_URL` = `file:/tmp/aeterna.db` *(otomatis dibuat saat cold start; atau isi `libsql://...` + `TURSO_AUTH_TOKEN` bila ingin log prediksi tersimpan permanen lintas instance)*
+   - `API_KEY` = *(kosongkan jika backend tidak mewajibkan header `x-api-key`)*

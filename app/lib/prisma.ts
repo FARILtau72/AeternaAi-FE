@@ -3,7 +3,8 @@ import { PrismaLibSql } from "@prisma/adapter-libsql";
 import { PrismaClient } from "../generated/prisma/client";
 
 export function resolveLibSqlConfig(): { url: string; authToken?: string } {
-  const rawUrl = (process.env.DATABASE_URL || "file:./prisma/dev.db").trim();
+  const defaultLocalUrl = process.env.VERCEL ? "file:/tmp/aeterna.db" : "file:./prisma/dev.db";
+  const rawUrl = (process.env.DATABASE_URL || defaultLocalUrl).trim();
   const authToken = process.env.TURSO_AUTH_TOKEN?.trim() || undefined;
 
   if (rawUrl.startsWith("file:")) {

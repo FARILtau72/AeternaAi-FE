@@ -4,6 +4,8 @@ import { ensureDatabaseReady } from "@/app/lib/bootstrap-db";
 import { KECAMATAN_MAP, classifyAreaRisk } from "@/app/lib/kecamatan-registry";
 import { wasteService } from "@/app/lib/waste-api";
 
+export const maxDuration = 60;
+
 interface RequestPayload {
   locationName: string;
   visitor_count?: number;
