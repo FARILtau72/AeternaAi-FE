@@ -20,32 +20,32 @@ const STAGES: StageInfo[] = [
     id: "pagi",
     timeLabel: "09:00 Pagi",
     kicker: "Tahap 01: Beban Pagi (09:00 WIB)",
-    title: "2.264 Ton Sampah Terkumpul (Ilustrasi)",
-    tonsLabel: "2.264 Ton",
+    title: "2.111 Ton Sampah Terkumpul (Ilustrasi 25%)",
+    tonsLabel: "2.111 Ton",
     pct: 25,
     riskTag: "NORMAL",
     riskClass: "badge-success",
     summary:
-      "Pada jam kerja awal, timbulan dari pasar tradisional dan permukiman padat mulai memenuhi TPS. Ketepatan jendela angkut pagi menjaga antrean tidak meluap ke badan jalan.",
+      "Pada jam kerja awal, timbulan dari pasar tradisional dan permukiman padat mulai memenuhi TPS. Ketepatan jendela angkut pagi bersama 12.881 tenaga PJLP menjaga antrean tidak meluap ke badan jalan.",
   },
   {
     id: "siang",
     timeLabel: "15:00 Siang",
     kicker: "Tahap 02: Puncak Siang (15:00 WIB)",
-    title: "4.982 Ton Sampah Terkumpul (Ilustrasi)",
-    tonsLabel: "4.982 Ton",
+    title: "4.645 Ton Sampah Terkumpul (Ilustrasi 55%)",
+    tonsLabel: "4.645 Ton",
     pct: 55,
     riskTag: "WASPADA",
     riskClass: "badge-warning",
     summary:
-      "Pengiriman menuju TPST Bantargebang bertemu kepadatan lalu lintas siang. Jika ritase harian turun di bawah 2 rit per truk, surplus armada berbalik menjadi defisit.",
+      "Pengiriman 1.600–1.700 unit armada campuran (dump truck, compactor, arm roll) menuju fasilitas pengolahan & TPST Bantargebang bertemu kepadatan lalu lintas siang. Penurunan ritase cepat memicu defisit lokal.",
   },
   {
     id: "malam",
     timeLabel: "23:59 Akhir Hari",
     kicker: "Tahap 03: Akhir Hari (23:59 WIB)",
-    title: "9.062 Ton Baseline Harian (Simulasi)",
-    tonsLabel: "9.062 Ton",
+    title: "8.445,6 Ton Baseline Harian (Referensi DLH DKI)",
+    tonsLabel: "8.445,6 Ton",
     pct: 95,
     riskTag: "KRITIS JIKA HUJAN",
     riskClass: "badge-critical",
@@ -78,7 +78,7 @@ export default function HomeAccumulationInteractive() {
             Ilustrasi Siklus Beban Harian TPS Jakarta
           </h2>
           <p style={{ fontSize: 13, color: "var(--text-secondary)", margin: "4px 0 0" }}>
-            Gambaran skematis pengaruh jendela waktu angkut dan ritase terhadap akumulasi harian (baseline simulasi 9.062,4 Ton/hari).
+            Gambaran skematis pengaruh jendela waktu angkut dan ritase terhadap akumulasi harian (basis referensi DLH DKI 8.445,6 Ton/hari | ±3.083.435 Ton/tahun).
           </p>
         </div>
 

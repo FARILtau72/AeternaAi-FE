@@ -82,13 +82,16 @@ async function runBootstrap(): Promise<boolean> {
       }
     }
 
-    // Seed parameter operasional awal (status: ASUMSI - BELUM DIVALIDASI)
+    // Seed parameter operasional awal berbasis referensi DLH DKI Jakarta (editable operator)
     const paramCount = await prisma.operationalParam.count();
     if (paramCount === 0) {
       const defaults = [
-        { param_key: "asumsi_kapasitas_truk_ton", param_value: 8.0 },
-        { param_key: "asumsi_ritase_per_truk_per_hari", param_value: 2.0 },
-        { param_key: "asumsi_armada_tersedia_global", param_value: 640.0 },
+        { param_key: "asumsi_kapasitas_truk_ton", param_value: 6.0 },
+        { param_key: "asumsi_ritase_per_truk_per_hari", param_value: 1.0 },
+        { param_key: "asumsi_armada_tersedia_global", param_value: 1650.0 },
+        { param_key: "referensi_dlh_pjlp_total", param_value: 12881.0 },
+        { param_key: "referensi_dlh_timbulan_harian_ton", param_value: 8445.6 },
+        { param_key: "referensi_dlh_timbulan_tahunan_ton", param_value: 3083435.0 },
       ];
       for (const p of defaults) {
         await prisma.operationalParam.upsert({
@@ -102,13 +105,13 @@ async function runBootstrap(): Promise<boolean> {
     const fleetCount = await prisma.fleetInventory.count();
     if (fleetCount === 0) {
       await prisma.fleetInventory.upsert({
-        where: { truck_type: "Compactor Standar (ASUMSI - BELUM DIVALIDASI)" },
+        where: { truck_type: "Armada Campuran DLH DKI (Dump Truck, Compactor, Arm Roll)" },
         update: {},
         create: {
-          truck_type: "Compactor Standar (ASUMSI - BELUM DIVALIDASI)",
-          total_units: 640,
-          ready_units: 640,
-          capacity_per_truck_ton: 8.0,
+          truck_type: "Armada Campuran DLH DKI (Dump Truck, Compactor, Arm Roll)",
+          total_units: 1650,
+          ready_units: 1650,
+          capacity_per_truck_ton: 6.0,
         },
       });
     }

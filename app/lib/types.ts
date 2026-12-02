@@ -61,6 +61,8 @@ export interface PlanRowItem {
   armada_tersedia: number;
   selisih_truk: number;
   utilisasi_armada_persen: number | null;
+  kru_angkut_truk?: number;
+  alokasi_pjlp_estimasi?: number;
   level_risiko: string;
   urutan_prioritas: number;
   jendela_waktu: string;
@@ -119,18 +121,41 @@ export interface OperationalPlanResponse {
     total_truk_hari_tersedia: number;
     selisih_truk_hari_total: number;
     puncak_kebutuhan_truk_harian: number;
+    total_kru_truk_hari?: number;
+    total_pjlp_teralokasi?: number;
     jumlah_peringatan_kapasitas: number;
     baris_kritis: number;
     baris_waspada: number;
     baris_saran_angkut_awal: number;
   };
+  asumsi_digunakan?: {
+    status?: string;
+    kapasitas_truk_ton?: number;
+    ritase_per_truk_per_hari?: number;
+    kapasitas_angkut_harian_per_truk_ton?: number;
+    armada_referensi_dlh?: string;
+    komposisi_armada?: string;
+    total_armada_harian_teralokasi?: number;
+    sdm_pjlp?: {
+      total_pjlp_dlh?: number;
+      persentase_terhadap_sdm_dlh?: number;
+      alokasi_wilayah_terpilih?: number;
+      rasio_kru_per_truk_angkut?: number;
+    };
+  };
   status_cuaca: {
     sumber?: string;
+    is_fallback?: boolean;
     fallback_aktif?: boolean;
+    alasan_fallback?: string | null;
+    label?: string;
     keterangan?: string;
   };
   metode_ketidakpastian?: {
+    penjelasan_singkat?: string;
     penjelasan?: string;
+    sumber_kalibrasi_residual?: string;
+    aturan_kebutuhan_truk?: string;
   };
   rencana_harian: PlanRowItem[];
   peringatan_kapasitas: CapacityWarningItem[];

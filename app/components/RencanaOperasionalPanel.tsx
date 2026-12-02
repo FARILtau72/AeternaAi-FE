@@ -60,9 +60,9 @@ const INITIAL_FORM = (
       kehadiran_kustom: "",
       nama_event: "",
       sertakan_kalender_2026: true,
-      kapasitas_truk_ton: 8,
-      ritase_per_truk_per_hari: 2,
-      armada_tersedia_global: 640,
+      kapasitas_truk_ton: 6,
+      ritase_per_truk_per_hari: 1,
+      armada_tersedia_global: 1650,
     };
   }
   if (preset === "libur_nataru") {
@@ -76,9 +76,9 @@ const INITIAL_FORM = (
       kehadiran_kustom: "",
       nama_event: "Perayaan Natal & Tahun Baru Jakarta",
       sertakan_kalender_2026: true,
-      kapasitas_truk_ton: 8,
-      ritase_per_truk_per_hari: 2,
-      armada_tersedia_global: 640,
+      kapasitas_truk_ton: 6,
+      ritase_per_truk_per_hari: 1,
+      armada_tersedia_global: 1650,
     };
   }
   return {
@@ -91,9 +91,9 @@ const INITIAL_FORM = (
     kehadiran_kustom: "",
     nama_event: "",
     sertakan_kalender_2026: true,
-    kapasitas_truk_ton: 8,
-    ritase_per_truk_per_hari: 2,
-    armada_tersedia_global: 640,
+    kapasitas_truk_ton: 6,
+    ritase_per_truk_per_hari: 1,
+    armada_tersedia_global: 1650,
   };
 };
 
@@ -274,33 +274,37 @@ export default function RencanaOperasionalPanel({
 
       {planData && (
         <>
-          {weatherStatus && (
-            <div
-              style={{
-                background: weatherStatus.fallback_aktif ? "var(--accent-orange-dim)" : "var(--accent-blue-dim)",
-                border: `1px solid ${weatherStatus.fallback_aktif ? "rgba(245, 158, 11, 0.35)" : "rgba(56, 189, 248, 0.3)"}`,
-                borderRadius: "var(--radius-md)",
-                padding: "10px 14px",
-                marginBottom: 18,
-                display: "flex",
-                flexWrap: "wrap",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: 8,
-                fontSize: 12.5,
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 8, color: weatherStatus.fallback_aktif ? "#fcd34d" : "#bae6fd" }}>
-                {weatherStatus.fallback_aktif ? <CloudOff size={16} /> : <CloudSun size={16} />}
-                <span>
-                  <strong>Status Cuaca:</strong> {weatherStatus.keterangan || weatherStatus.sumber}
-                </span>
+          {weatherStatus && (() => {
+            const isWeatherFallback = Boolean(weatherStatus.is_fallback ?? weatherStatus.fallback_aktif);
+            const weatherDesc = weatherStatus.label || weatherStatus.keterangan || weatherStatus.sumber;
+            return (
+              <div
+                style={{
+                  background: isWeatherFallback ? "var(--accent-orange-dim)" : "var(--accent-blue-dim)",
+                  border: `1px solid ${isWeatherFallback ? "rgba(245, 158, 11, 0.35)" : "rgba(56, 189, 248, 0.3)"}`,
+                  borderRadius: "var(--radius-md)",
+                  padding: "10px 14px",
+                  marginBottom: 18,
+                  display: "flex",
+                  flexWrap: "wrap",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  gap: 8,
+                  fontSize: 12.5,
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: 8, color: isWeatherFallback ? "#fcd34d" : "#bae6fd" }}>
+                  {isWeatherFallback ? <CloudOff size={16} /> : <CloudSun size={16} />}
+                  <span>
+                    <strong>Status Cuaca:</strong> {weatherDesc}
+                  </span>
+                </div>
+                {isWeatherFallback && (
+                  <span className="badge badge-warning">Mode Fallback Aktif</span>
+                )}
               </div>
-              {weatherStatus.fallback_aktif && (
-                <span className="badge badge-warning">Mode Fallback Aktif</span>
-              )}
-            </div>
-          )}
+            );
+          })()}
 
           {ringkasan && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" style={{ marginBottom: 20 }}>
@@ -342,13 +346,14 @@ export default function RencanaOperasionalPanel({
               </div>
 
               <div className="stat-card">
-                <span className="stat-label">Antisipasi Angkut Lebih Awal</span>
+                <span className="stat-label">Antisipasi Angkut Awal &amp; SDM PJLP</span>
                 <div className="stat-value" style={{ color: "var(--accent-blue)" }}>
                   {ringkasan.baris_saran_angkut_awal}
                   <span className="unit">Titik H-1</span>
                 </div>
                 <span className="stat-trend" style={{ color: "var(--text-secondary)" }}>
-                  Puncak harian: {ringkasan.puncak_kebutuhan_truk_harian} truk/hari
+                  Puncak: {ringkasan.puncak_kebutuhan_truk_harian} truk/hari · PJLP:{" "}
+                  {Number(ringkasan.total_pjlp_teralokasi ?? 12881).toLocaleString("id-ID")} org
                 </span>
               </div>
             </div>
@@ -672,13 +677,18 @@ export default function RencanaOperasionalPanel({
                 <span className="badge badge-info">Pada Data Simulasi</span>
               </div>
               <p style={{ fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.6, margin: "0 0 10px" }}>
-                {planData.metode_ketidakpastian?.penjelasan}
+                {planData.metode_ketidakpastian?.penjelasan_singkat || planData.metode_ketidakpastian?.penjelasan}
               </p>
               <div style={{ fontSize: 12, color: "var(--text-muted)", display: "flex", flexDirection: "column", gap: 6 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <CheckCircle2 size={13} style={{ color: "var(--accent-green)" }} />
-                  Asumsi kapasitas aktif: {form.kapasitas_truk_ton} T/rit × {form.ritase_per_truk_per_hari} rit/hari ={" "}
-                  {(form.kapasitas_truk_ton * form.ritase_per_truk_per_hari).toFixed(1)} T/truk/hari
+                  Parameter armada aktif: {form.kapasitas_truk_ton} T/rit × {form.ritase_per_truk_per_hari} rit/hari ={" "}
+                  {(form.kapasitas_truk_ton * form.ritase_per_truk_per_hari).toFixed(1)} T/truk/hari (Basis DLH: 1.600–1.700 unit campuran)
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <CheckCircle2 size={13} style={{ color: "var(--accent-green)" }} />
+                  SDM PJLP DLH: {Number(ringkasan?.total_pjlp_teralokasi ?? 12881).toLocaleString("id-ID")} dari 12.881 orang (95,85% SDM DLH) ·{" "}
+                  {Number(ringkasan?.total_kru_truk_hari ?? 0).toLocaleString("id-ID")} kru angkut truk-hari
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <CheckCircle2 size={13} style={{ color: "var(--accent-green)" }} />

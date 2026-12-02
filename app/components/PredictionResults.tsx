@@ -233,7 +233,7 @@ export default function PredictionResults({
               <div>
                 <div style={{ fontWeight: 600, color: "var(--text-primary)" }}>{recommendedTrucks} Truk-Hari</div>
                 <div style={{ color: "var(--text-muted)", fontSize: 11 }}>
-                  Untuk {totalVolume.toFixed(1)} ton (pakai tab Rencana Operasional untuk aturan 8T/2 rit)
+                  Untuk {totalVolume.toFixed(1)} ton (basis armada campuran 6T × 1 rit; pakai tab Rencana Operasional untuk simulasi P90)
                 </div>
               </div>
             </div>

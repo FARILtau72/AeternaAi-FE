@@ -23,13 +23,11 @@ export function DataHonestyBanner() {
       <ShieldAlert size={17} style={{ color: "#f59e0b", flexShrink: 0, marginTop: 2 }} />
       <div>
         <strong style={{ color: "#fbbf24" }}>
-          Data simulasi terkalibrasi, bukan data operasional DLH.
+          Basis referensi DLH DKI Jakarta (±8.445,6 T/hari · 1.600–1.700 truk · 12.881 PJLP) + data harian simulasi terkalibrasi.
         </strong>{" "}
         <span style={{ color: "var(--text-secondary)" }}>
-          Seluruh metrik evaluasi hanya berlaku pada data simulasi 44 kecamatan DKI Jakarta (2024-2025).
-          Parameter kapasitas truk, ritase, dan timbulan pengunjung berstatus{" "}
-          <strong style={{ color: "var(--text-primary)" }}>ASUMSI - BELUM DIVALIDASI</strong>{" "}
-          dan dapat diubah langsung oleh operator.
+          Distribusi timbulan wilayah, armada, dan SDM memakai data referensi DLH DKI Jakarta, sedangkan deret harian 44 kecamatan (2024–2025) adalah data simulasi terkalibrasi (bukan log timbangan aktual harian).
+          Parameter kapasitas efektif per unit truk, ritase, dan dampak keramaian dapat diubah langsung oleh operator.
         </span>
       </div>
     </div>

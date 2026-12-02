@@ -77,27 +77,38 @@ async function main() {
     }
 
     const params = [
-      ["asumsi_kapasitas_truk_ton", 8.0],
-      ["asumsi_ritase_per_truk_per_hari", 2.0],
-      ["asumsi_armada_tersedia_global", 640.0],
+      ["asumsi_kapasitas_truk_ton", 6.0],
+      ["asumsi_ritase_per_truk_per_hari", 1.0],
+      ["asumsi_armada_tersedia_global", 1650.0],
+      ["referensi_dlh_pjlp_total", 12881.0],
+      ["referensi_dlh_timbulan_harian_ton", 8445.6],
+      ["referensi_dlh_timbulan_tahunan_ton", 3083435.0],
     ];
     for (const [k, v] of params) {
       await client.execute({
         sql: `INSERT INTO "OperationalParam" ("param_key", "param_value")
               VALUES (?, ?)
-              ON CONFLICT("param_key") DO NOTHING`,
+              ON CONFLICT("param_key") DO UPDATE SET "param_value" = excluded."param_value"`,
         args: [k, v],
       });
     }
 
     await client.execute({
-      sql: `INSERT INTO "FleetInventory" ("truck_type", "total_units", "ready_units", "capacity_per_truck_ton")
-            VALUES (?, ?, ?, ?)
-            ON CONFLICT("truck_type") DO NOTHING`,
-      args: ["Compactor Standar (ASUMSI - BELUM DIVALIDASI)", 640, 640, 8.0],
+      sql: `DELETE FROM "FleetInventory" WHERE "truck_type" = ?`,
+      args: ["Compactor Standar (ASUMSI - BELUM DIVALIDASI)"],
     });
 
-    console.log(`Seed selesai: ${KECAMATAN_SEED.length} kecamatan DKI Jakarta & asumsi awal tersimpan.`);
+    await client.execute({
+      sql: `INSERT INTO "FleetInventory" ("truck_type", "total_units", "ready_units", "capacity_per_truck_ton")
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT("truck_type") DO UPDATE SET
+              "total_units" = excluded."total_units",
+              "ready_units" = excluded."ready_units",
+              "capacity_per_truck_ton" = excluded."capacity_per_truck_ton"`,
+      args: ["Armada Campuran DLH DKI (Dump Truck, Compactor, Arm Roll)", 1650, 1650, 6.0],
+    });
+
+    console.log(`Seed selesai: ${KECAMATAN_SEED.length} kecamatan DKI Jakarta & basis referensi DLH DKI (8.445,6 T/hari, 1.650 truk, 12.881 PJLP) tersimpan.`);
   } finally {
     client.close();
   }

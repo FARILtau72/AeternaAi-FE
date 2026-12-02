@@ -97,9 +97,9 @@ export default function AutopilotDashboard() {
         skenario: "autopilot_semua_kecamatan",
         event: { kelas_event: "tidak_ada", sertakan_kalender_2026: true },
         parameter_armada: {
-          kapasitas_truk_ton: 8,
-          ritase_per_truk_per_hari: 2,
-          armada_tersedia_global: 640,
+          kapasitas_truk_ton: 6,
+          ritase_per_truk_per_hari: 1,
+          armada_tersedia_global: 1650,
         },
       })
         .then((res) => {
@@ -208,7 +208,7 @@ export default function AutopilotDashboard() {
           Ringkasan Autopilot Harian DKI Jakarta
         </h1>
         <p style={{ fontSize: "12.5px", color: "var(--text-muted)", margin: "4px 0 0 0" }}>
-          Klik salah satu kecamatan di daftar atau peta untuk memeriksa rincian kebutuhan armada (aturan 8T x 2 rit), P10/P50/P90, dan jendela angkutnya.
+          Klik salah satu kecamatan di daftar atau peta untuk memeriksa rincian kebutuhan armada (basis DLH DKI: 1.650 unit campuran, 6 T × 1 rit, 12.881 PJLP), P10/P50/P90, dan jendela angkutnya.
         </p>
       </div>
 
@@ -336,7 +336,7 @@ export default function AutopilotDashboard() {
                 }
 
                 const isSelected = selectedKecamatan === loc.location;
-                const unitNote = listMode === "all44" ? "Truk (8T x 2 rit)" : "Truk (asumsi 15T)";
+                const unitNote = listMode === "all44" ? "Truk (P90 · 6T)" : "Truk (6T Campuran)";
 
                 return (
                   <button
@@ -426,7 +426,7 @@ export default function AutopilotDashboard() {
             </div>
 
             <div style={summaryItemStyle}>
-              <div style={summaryLabelStyle}>Truk DKI (Asumsi Lama 15T)</div>
+              <div style={summaryLabelStyle}>Estimasi Truk DKI (Armada 6T)</div>
               <div style={summaryValueStyle}>{formatNumber(summary.cityTotalTrucks)} Unit</div>
             </div>
 

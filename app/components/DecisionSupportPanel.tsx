@@ -33,11 +33,11 @@ export default function DecisionSupportPanel({ dashboard }: { dashboard: Decisio
     results.forEach((r) => {
       const vol = r.total_volume_ton || 0;
       if (vol > maxVolume) maxVolume = vol;
-      const trk = r.recommended_trucks || Math.ceil(vol / 8);
+      const trk = r.recommended_trucks || Math.ceil(vol / 6);
       if (trk > maxTrucks) maxTrucks = trk;
     });
 
-    const reactiveTrucksPerDay = Math.max(maxTrucks, Math.ceil(maxVolume / 8));
+    const reactiveTrucksPerDay = Math.max(maxTrucks, Math.ceil(maxVolume / 6));
     const reactiveStaffPerDay = Math.ceil(staffCount * (reactiveTrucksPerDay / Math.max(1, recommendedTrucks)));
 
     const reactiveWorkerCost = reactiveStaffPerDay * 8 * WAGE_PER_HOUR * (results.length || 1);
@@ -87,7 +87,7 @@ export default function DecisionSupportPanel({ dashboard }: { dashboard: Decisio
       const days = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
       const dayName = isNaN(dateObj.getTime()) ? `H+${idx + 1}` : days[dateObj.getDay()];
 
-      const trucks = r.recommended_trucks || Math.ceil((r.total_volume_ton || 0) / 8);
+      const trucks = r.recommended_trucks || Math.ceil((r.total_volume_ton || 0) / 6);
       const shifts = status === "DARURAT" ? 3 : 2;
 
       return {
@@ -267,7 +267,7 @@ export default function DecisionSupportPanel({ dashboard }: { dashboard: Decisio
 
         <div style={{ display: "flex", flexDirection: "column", gap: 16, flex: 1, minWidth: 300 }}>
           <div className="card" style={{ padding: "16px 20px" }}>
-            <div className="card-title" style={{ marginBottom: 12 }}>Proporsi Armada (Asumsi 60/40)</div>
+            <div className="card-title" style={{ marginBottom: 12 }}>Komposisi Armada Campuran (Ilustrasi 60/40)</div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 12 }}>
               <div style={{ background: "var(--bg-input)", padding: 12, borderRadius: "var(--radius-sm)", display: "flex", alignItems: "center", gap: 12 }}>
                 <div style={{ padding: 10, background: "rgba(56, 189, 248, 0.15)", borderRadius: "var(--radius-sm)", color: "var(--accent-blue)" }}>
@@ -275,7 +275,7 @@ export default function DecisionSupportPanel({ dashboard }: { dashboard: Decisio
                 </div>
                 <div>
                   <div style={{ fontSize: 20, fontWeight: 700, color: "var(--text-heading)" }}>{truckBreakdown.big} Unit</div>
-                  <div style={{ fontSize: 11, color: "var(--text-secondary)" }}>Truk Besar (Dump Truck)</div>
+                  <div style={{ fontSize: 11, color: "var(--text-secondary)" }}>Besar/Sedang (Dump Truck &amp; Compactor)</div>
                 </div>
               </div>
               <div style={{ background: "var(--bg-input)", padding: 12, borderRadius: "var(--radius-sm)", display: "flex", alignItems: "center", gap: 12 }}>
@@ -284,7 +284,7 @@ export default function DecisionSupportPanel({ dashboard }: { dashboard: Decisio
                 </div>
                 <div>
                   <div style={{ fontSize: 20, fontWeight: 700, color: "var(--text-heading)" }}>{truckBreakdown.small} Unit</div>
-                  <div style={{ fontSize: 11, color: "var(--text-secondary)" }}>Armada Kecil (Pick-up)</div>
+                  <div style={{ fontSize: 11, color: "var(--text-secondary)" }}>Sedang/Kecil (Arm Roll &amp; Penunjang)</div>
                 </div>
               </div>
             </div>

@@ -187,21 +187,21 @@ export default function PlanControlsCard({
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 12 }}>
           <span style={{ fontSize: 12, fontWeight: 700, color: "var(--text-heading)", display: "flex", alignItems: "center", gap: 6 }}>
             <Truck size={15} style={{ color: "var(--accent-blue)" }} />
-            Panel Asumsi Armada &amp; Keramaian Event
+            Panel Armada DLH DKI (1.600–1.700 Unit · 12.881 PJLP) &amp; Event
           </span>
-          <span className="badge badge-warning">Asumsi yang bisa diubah operator (Belum divalidasi)</span>
+          <span className="badge badge-warning">Basis Referensi DLH + Dapat Diubah Operator</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           <div>
-            <label style={LABEL_STYLE}>Kapasitas Truk (Ton/Rit)</label>
+            <label style={LABEL_STYLE}>Kapasitas Efektif (Ton/Rit)</label>
             <input
               type="number"
               min={1}
               max={50}
               step="0.5"
               value={form.kapasitas_truk_ton}
-              onChange={(e) => updateField("kapasitas_truk_ton", Math.max(0.5, Number(e.target.value) || 8))}
+              onChange={(e) => updateField("kapasitas_truk_ton", Math.max(0.5, Number(e.target.value) || 6))}
               style={INPUT_STYLE}
             />
           </div>
@@ -214,13 +214,13 @@ export default function PlanControlsCard({
               max={10}
               step="0.5"
               value={form.ritase_per_truk_per_hari}
-              onChange={(e) => updateField("ritase_per_truk_per_hari", Math.max(0.5, Number(e.target.value) || 2))}
+              onChange={(e) => updateField("ritase_per_truk_per_hari", Math.max(0.5, Number(e.target.value) || 1))}
               style={INPUT_STYLE}
             />
           </div>
 
           <div>
-            <label style={LABEL_STYLE}>Armada Tersedia Global</label>
+            <label style={LABEL_STYLE}>Armada Global (1.600–1.700)</label>
             <input
               type="number"
               min={0}

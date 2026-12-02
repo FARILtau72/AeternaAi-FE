@@ -81,7 +81,7 @@ export function useDashboard(initialLocation = "Cakung") {
       const reportData = results.map((log: PredictionDailyResult, index: number) => {
         const volume = log.total_volume_ton || 0;
         const recommendedTrucks =
-          log.recommended_trucks || (logistics?.trucks_needed ?? Math.max(1, Math.ceil(volume / 8)));
+          log.recommended_trucks || (logistics?.trucks_needed ?? Math.max(1, Math.ceil(volume / 6)));
         const calculatedStaff = logistics?.manpower ?? recommendedTrucks * 3;
         const manHours = logistics?.estimated_duration_hours ?? calculatedStaff * 8;
 

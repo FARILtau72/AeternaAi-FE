@@ -34,8 +34,8 @@ export default function AutopilotFleetDetailCard({ kecamatan }: AutopilotFleetDe
         sertakan_kalender_2026: true,
       },
       parameter_armada: {
-        kapasitas_truk_ton: 8,
-        ritase_per_truk_per_hari: 2,
+        kapasitas_truk_ton: 6,
+        ritase_per_truk_per_hari: 1,
       },
     })
       .then((res) => {
@@ -94,7 +94,7 @@ export default function AutopilotFleetDetailCard({ kecamatan }: AutopilotFleetDe
               textTransform: "uppercase",
             }}
           >
-            Rincian Armada Kecamatan Terpilih (Aturan 8 Ton x 2 Rit/Hari)
+            Rincian Armada &amp; SDM Kecamatan Terpilih (Basis DLH DKI: 6 Ton × 1 Rit/Hari, 1.650 Unit)
           </span>
           <h2
             id="fleet-detail-title"
@@ -168,14 +168,15 @@ export default function AutopilotFleetDetailCard({ kecamatan }: AutopilotFleetDe
             </div>
 
             <div className="stat-card" style={{ padding: "14px 16px" }}>
-              <span className="stat-label">Alokasi Armada &amp; Selisih</span>
+              <span className="stat-label">Alokasi Armada &amp; PJLP</span>
               <div className="stat-value" style={{ fontSize: 26 }}>
-                {todayRow.armada_tersedia} <span className="unit">Unit (Asumsi)</span>
+                {todayRow.armada_tersedia} <span className="unit">Unit (DLH)</span>
               </div>
               <span className={`stat-trend ${todayRow.selisih_truk >= 0 ? "positive" : "negative"}`}>
                 {todayRow.selisih_truk >= 0
                   ? `Surplus +${todayRow.selisih_truk} truk`
                   : `Defisit ${Math.abs(todayRow.selisih_truk)} truk`}
+                {todayRow.alokasi_pjlp_estimasi ? ` · ~${todayRow.alokasi_pjlp_estimasi} PJLP` : ""}
               </span>
             </div>
 
