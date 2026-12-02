@@ -8,6 +8,7 @@ import type {
   OperationalPlanResponse,
   PredictionDailyResult,
 } from "./types";
+import { resolveBackendConfig } from "./env";
 
 export interface PredictPayload {
   locationName: string;
@@ -87,19 +88,13 @@ export interface ApiResponse<T = unknown> {
 
 class WasteService {
   private getApiUrl(): string {
-    const raw = (process.env.API_URL || "http://127.0.0.1:8000").trim();
-    if (!raw) return "";
-    try {
-      return new URL(raw).origin;
-    } catch {
-      return raw.replace(/\/+$/, "");
-    }
+    return resolveBackendConfig().baseUrl;
   }
 
   private getHeaders(contentType?: string): Record<string, string> {
     const headers: Record<string, string> = { Accept: "application/json" };
     if (contentType) headers["Content-Type"] = contentType;
-    const apiKey = process.env.API_KEY?.trim();
+    const { apiKey } = resolveBackendConfig();
     if (apiKey) headers["x-api-key"] = apiKey;
     return headers;
   }
@@ -237,7 +232,7 @@ class WasteService {
       const response = await fetch(`${baseUrl}/health`, {
         method: "GET",
         headers: this.getHeaders(),
-        signal: AbortSignal.timeout(8_000),
+        signal: AbortSignal.timeout(20_000),
         cache: "no-store",
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);

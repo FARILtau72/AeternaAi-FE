@@ -162,8 +162,12 @@ export interface AutopilotResponse {
 export interface HealthResponse {
   status: string;
   db_connected: boolean;
+  db_error?: string | null;
   master_areas_count: number;
   backend_reachable: boolean;
+  backend_error?: string | null;
+  api_url_source?: string;
+  api_target_host?: string;
   catatan_data?: string;
 }
 

@@ -4,6 +4,7 @@ import { JAKARTA_KECAMATAN_LIST } from "./kecamatan-registry";
 
 const globalBootstrap = globalThis as unknown as {
   dbInitPromise: Promise<boolean> | undefined;
+  lastDbError: string | null | undefined;
 };
 
 const DDL_STATEMENTS = [
@@ -112,11 +113,18 @@ async function runBootstrap(): Promise<boolean> {
       });
     }
 
+    globalBootstrap.lastDbError = null;
     return true;
   } catch (err) {
-    console.warn("[bootstrap-db] Gagal menginisialisasi Prisma SQLite/libSQL:", err);
+    const msg = err instanceof Error ? err.message : String(err);
+    globalBootstrap.lastDbError = msg;
+    console.warn("[bootstrap-db] Gagal menginisialisasi Prisma SQLite/libSQL:", msg);
     return false;
   }
+}
+
+export function getLastDbError(): string | null {
+  return globalBootstrap.lastDbError ?? null;
 }
 
 export async function ensureDatabaseReady(): Promise<boolean> {

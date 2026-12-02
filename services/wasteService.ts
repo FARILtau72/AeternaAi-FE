@@ -133,6 +133,9 @@ export const fetchSystemHealth = async (): Promise<HealthResponse> => {
     method: "GET",
     cache: "no-store",
   });
+  if (!res.ok) {
+    throw new Error(`Health endpoint HTTP ${res.status}`);
+  }
   return (await res.json()) as HealthResponse;
 };
 

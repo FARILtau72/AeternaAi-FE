@@ -1,12 +1,12 @@
 import { Newspaper, Calendar, ArrowUpRight, AlertTriangle } from "lucide-react";
 import { DataHonestyBanner, DataHonestyFooter } from "@/app/components/DataHonestyBanner";
+import { resolveBackendConfig } from "@/app/lib/env";
 import type { NewsArticle } from "@/app/lib/types";
 
 export const dynamic = "force-dynamic";
 
 export default async function OperationsPage() {
-  const API_URL = (process.env.API_URL || "http://127.0.0.1:8000").trim().replace(/\/+$/, "");
-  const API_KEY = (process.env.API_KEY || "").trim();
+  const { baseUrl: API_URL, apiKey: API_KEY } = resolveBackendConfig();
 
   let news: NewsArticle[] = [];
   let isFallback = false;

@@ -1,15 +1,24 @@
 import path from "node:path";
 import { PrismaLibSql } from "@prisma/adapter-libsql";
 import { PrismaClient } from "../generated/prisma/client";
+import { stripWrappingQuotes } from "./env";
 
 export function resolveLibSqlConfig(): { url: string; authToken?: string } {
-  const defaultLocalUrl = process.env.VERCEL ? "file:/tmp/aeterna.db" : "file:./prisma/dev.db";
-  const rawUrl = (process.env.DATABASE_URL || defaultLocalUrl).trim();
-  const authToken = process.env.TURSO_AUTH_TOKEN?.trim() || undefined;
+  const isVercel = Boolean(process.env.VERCEL);
+  const defaultLocalUrl = isVercel ? "file:/tmp/aeterna.db" : "file:./prisma/dev.db";
+  let rawUrl = stripWrappingQuotes(process.env.DATABASE_URL) || defaultLocalUrl;
+  const authToken = stripWrappingQuotes(process.env.TURSO_AUTH_TOKEN) || undefined;
+
+  // Vercel Serverless hanya dapat menulis ke /tmp; cegah gagal tulis jika .env lokal (file:./...) tersalin.
+  if (isVercel && rawUrl.startsWith("file:")) {
+    const filePart = rawUrl.slice("file:".length);
+    if (!filePart.startsWith("/tmp/")) {
+      rawUrl = "file:/tmp/aeterna.db";
+    }
+  }
 
   if (rawUrl.startsWith("file:")) {
     const filePart = rawUrl.slice("file:".length);
-    // Keep absolute paths intact; resolve relative paths against project root
     const isAbsPosix = filePart.startsWith("/");
     const isAbsWin = /^[A-Za-z]:[\\/]/.test(filePart);
     const resolved =
@@ -32,8 +41,21 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
-export const prisma = globalForPrisma.prisma ?? createPrismaClient();
-
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma;
+/**
+ * Inisialisasi lazy agar error konfigurasi database saat cold start
+ * tidak menjatuhkan module load route /api/health menjadi HTTP 500.
+ */
+export function getPrismaClient(): PrismaClient {
+  if (!globalForPrisma.prisma) {
+    globalForPrisma.prisma = createPrismaClient();
+  }
+  return globalForPrisma.prisma;
 }
+
+export const prisma: PrismaClient = new Proxy({} as PrismaClient, {
+  get(_target, prop) {
+    const client = getPrismaClient();
+    const value = Reflect.get(client, prop, client);
+    return typeof value === "function" ? value.bind(client) : value;
+  },
+});

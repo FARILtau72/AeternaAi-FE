@@ -44,11 +44,29 @@ export default function DashboardTopBar() {
       </div>
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-        <span className={`badge ${apiOk ? "badge-success" : "badge-critical"}`}>
+        <span
+          className={`badge ${apiOk ? "badge-success" : "badge-critical"}`}
+          title={
+            health
+              ? apiOk
+                ? `Terhubung ke engine AI (${health.api_target_host ?? "aktif"})`
+                : `Gagal terhubung ke ${health.api_target_host ?? "engine AI"}: ${health.backend_error ?? "periksa API_URL"}`
+              : "Memeriksa koneksi API"
+          }
+        >
           <Activity size={12} />
           {health ? (apiOk ? "Engine AI Aktif" : "Engine AI Offline") : "Memeriksa API..."}
         </span>
-        <span className={`badge ${dbOk ? "badge-info" : "badge-warning"}`}>
+        <span
+          className={`badge ${dbOk ? "badge-info" : "badge-warning"}`}
+          title={
+            health
+              ? dbOk
+                ? `Prisma aktif (${health.master_areas_count} kecamatan tersinkron)`
+                : `Fallback aktif: ${health.db_error ?? "SQLite/libSQL tidak dapat ditulis di environment ini"}`
+              : "Memeriksa status database"
+          }
+        >
           <Database size={12} />
           {health ? (dbOk ? "Prisma DB Aktif" : "Mode Fallback") : "Memeriksa DB..."}
         </span>
