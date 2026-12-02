@@ -84,7 +84,7 @@ export default function HomePage() {
       >
         <div>
           <span style={{ fontSize: 12, fontWeight: 700, color: "var(--accent-green)", letterSpacing: "0.04em", textTransform: "uppercase" }}>
-            Beranda Operasional · Demo Day 3 Desember 2026
+            Beranda Operasional · Innovation in AIction · 8 Desember 2026
           </span>
           <h1 style={{ fontSize: "clamp(22px, 3.6vw, 30px)", fontWeight: 700, color: "var(--text-heading)", margin: "4px 0 0", letterSpacing: "-0.02em", lineHeight: 1.25 }}>
             Perencanaan Armada &amp; Prediksi Sampah 44 Kecamatan DKI Jakarta

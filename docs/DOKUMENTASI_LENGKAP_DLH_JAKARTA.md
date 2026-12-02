@@ -286,16 +286,18 @@ Buka `http://localhost:3000` (pastikan `.env` mengarah ke `API_URL="http://127.0
 
 ---
 
-## 10. Catatan Kejujuran Data, Keterbatasan, & Rencana Pilot Lapangan
+## 10. Validasi Lapangan, Kejujuran Data, & Rencana Pilot
 
-1. **Batas Pemisahan Data Referensi vs Simulasi:**
+1. **Hasil Validasi Masalah Lapangan (TPST Bantargebang):**
+   * Tim telah melakukan **observasi lapangan dan wawancara kualitatif singkat di kawasan TPST Bantargebang** yang mengonfirmasi 3 *pain point* utama: **(a) penumpukan/antrean truk sampah**, **(b) volume sampah yang semakin meningkat**, dan **(c) timbulan sampah yang tidak terprediksi dengan baik**.
+   * Uji coba fitur (*solution validation*) belum dipaparkan di lokasi TPST karena ketatnya prosedur perizinan fasilitas operasional; tahap ini disiapkan untuk pilot terizin pada segmen **B2B (pengelola kawasan mandiri, *venue* acara, kontraktor angkut swasta)** dan **B2G (Suku Dinas LH DKI Jakarta)**.
+2. **Batas Pemisahan Data Referensi vs Simulasi:**
    * Angka **wilayah (`8.445,6 T/hari` / `3.083.435 T/tahun`), armada (`1.600–1.700 unit`), dan SDM PJLP (`12.881 orang`, `95,85%`)** merupakan basis data referensi DLH DKI Jakarta.
    * Deret waktu harian per kecamatan 2024–2025 adalah **data simulasi terkalibrasi**; seluruh metrik (`MAE 11,90 T`, `R² 97,07%`, cakupan `81,93%`) berlaku hanya pada data simulasi dan bukan jaminan akurasi lapangan.
-2. **Parameter yang Masih Perlu Validasi Lapangan (`TODO`):**
+3. **Parameter yang Masih Perlu Validasi Lapangan (`TODO`):**
    * Pemisahan kapasitas & ritase per jenis truk (*dump truck*, *compactor*, *arm roll*) dan per ukuran (besar, sedang, kecil).
    * Proporsi riil alokasi 12.881 PJLP antara kru truk, Pasukan Oranye penyapuan, petugas badan air, dan operator alat berat di tiap Suku Dinas.
    * Audit berat sampah pasca-event besar (`kg/pengunjung` dan persentase lag H+1) di Monas, GBK, JIExpo, dan Ancol.
-3. **Roadmap Pilot 4–8 Minggu:**
-   * Integrasi log jembatan timbang harian TPST Bantargebang / RDF Rorotan dan data ritase per Suku Dinas LH.
-   * Pelatihan ulang *Stacking Regressor* dan re-kalibrasi kuantil residual `[P10, P90]` menggunakan data historis operasional minimal 6–12 bulan.
-   * Penambahan pelacakan *backlog* TPS antarhari dan ketersediaan armada siap pakai harian (*unit ready vs maintenance*).
+4. **Roadmap Pilot 4–8 Minggu:**
+   * *Beachhead* B2B bersama pengelola kawasan/*estate management* atau kontraktor swasta untuk validasi fitur, UX ringkasan WhatsApp, dan ROI operasional.
+   * Integrasi log jembatan timbang harian TPST Bantargebang / RDF Rorotan dan data ritase per Suku Dinas LH untuk pelatihan ulang *Stacking Regressor* dan re-kalibrasi kuantil `[P10, P90]`.
