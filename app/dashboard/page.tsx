@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { ClipboardList, SlidersHorizontal } from "lucide-react";
 import { useDashboard } from "@/app/hooks/useDashboard";
+import { ALLOWED_KECAMATAN_NAMES } from "@/app/lib/kecamatan-registry";
 import DashboardTopBar from "@/app/components/DashboardTopBar";
 import PredictionPanel from "@/app/components/PredictionPanel";
 import RencanaOperasionalPanel from "@/app/components/RencanaOperasionalPanel";
@@ -82,8 +83,10 @@ function DashboardWorkspace() {
   const searchParams = useSearchParams();
   const initialScenario = resolveScenario(searchParams.get("skenario"));
   const initialTab = searchParams.get("tab") === "predict" ? "predict" : "plan";
+  const rawKec = searchParams.get("kecamatan");
+  const validKec = rawKec && ALLOWED_KECAMATAN_NAMES.has(rawKec) ? rawKec : null;
 
-  const dashboard = useDashboard();
+  const dashboard = useDashboard(validKec || "Cakung");
   const [activeTab, setActiveTab] = useState<"plan" | "predict">(initialTab);
 
   return (
@@ -132,9 +135,10 @@ function DashboardWorkspace() {
 
       {activeTab === "plan" ? (
         <RencanaOperasionalPanel
-          key={initialScenario}
+          key={`${initialScenario}-${validKec || "all"}`}
           selectedLocation={dashboard.location}
           initialScenario={initialScenario}
+          initialKecamatan={validKec || "all"}
         />
       ) : (
         <>

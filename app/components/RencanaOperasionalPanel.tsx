@@ -45,13 +45,14 @@ function buildRequestPayload(form: PlanFormState) {
 }
 
 const INITIAL_FORM = (
-  preset: "hari_kerja_biasa" | "hujan_lebat" | "libur_nataru" = "hari_kerja_biasa"
+  preset: "hari_kerja_biasa" | "hujan_lebat" | "libur_nataru" = "hari_kerja_biasa",
+  kecamatanTarget = "all"
 ): PlanFormState => {
   const today = getTodayJakartaIso();
   if (preset === "hujan_lebat") {
     return {
       skenario: "hujan_lebat",
-      kecamatan: "all",
+      kecamatan: kecamatanTarget,
       tanggal_mulai: today,
       horizon_hari: 7,
       curah_hujan_mm: "45",
@@ -67,7 +68,7 @@ const INITIAL_FORM = (
   if (preset === "libur_nataru") {
     return {
       skenario: "libur_nataru",
-      kecamatan: "all",
+      kecamatan: kecamatanTarget,
       tanggal_mulai: "2026-12-24",
       horizon_hari: 9,
       curah_hujan_mm: "",
@@ -82,7 +83,7 @@ const INITIAL_FORM = (
   }
   return {
     skenario: "hari_kerja_biasa",
-    kecamatan: "all",
+    kecamatan: kecamatanTarget,
     tanggal_mulai: today,
     horizon_hari: 7,
     curah_hujan_mm: "",
@@ -99,11 +100,13 @@ const INITIAL_FORM = (
 export default function RencanaOperasionalPanel({
   selectedLocation,
   initialScenario = "hari_kerja_biasa",
+  initialKecamatan = "all",
 }: {
   selectedLocation?: string;
   initialScenario?: "hari_kerja_biasa" | "hujan_lebat" | "libur_nataru";
+  initialKecamatan?: string;
 }) {
-  const [form, setForm] = useState<PlanFormState>(() => INITIAL_FORM(initialScenario));
+  const [form, setForm] = useState<PlanFormState>(() => INITIAL_FORM(initialScenario, initialKecamatan));
   const [planData, setPlanData] = useState<OperationalPlanResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isExporting, setIsExporting] = useState(false);
@@ -129,7 +132,7 @@ export default function RencanaOperasionalPanel({
 
   useEffect(() => {
     let active = true;
-    const payload = buildRequestPayload(INITIAL_FORM(initialScenario));
+    const payload = buildRequestPayload(INITIAL_FORM(initialScenario, initialKecamatan));
     fetchOperationalPlan(payload)
       .then((data) => {
         if (active) {
@@ -148,7 +151,7 @@ export default function RencanaOperasionalPanel({
     return () => {
       active = false;
     };
-  }, [initialScenario]);
+  }, [initialScenario, initialKecamatan]);
 
   const handleApplyScenario = (preset: "hari_kerja_biasa" | "hujan_lebat" | "libur_nataru") => {
     const today = getTodayJakartaIso();

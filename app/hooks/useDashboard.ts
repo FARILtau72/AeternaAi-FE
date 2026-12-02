@@ -10,9 +10,9 @@ function getTodayIsoWib(): string {
   return wib.toISOString().slice(0, 10);
 }
 
-export function useDashboard() {
+export function useDashboard(initialLocation = "Cakung") {
   const [areas, setAreas] = useState<AreaItem[]>([]);
-  const [location, setLocation] = useState("Cakung");
+  const [location, setLocation] = useState(initialLocation);
   const [forecastDays, setForecastDays] = useState(7);
   const [startDate, setStartDate] = useState(getTodayIsoWib);
   const [rainfallMm, setRainfallMm] = useState(0);
@@ -30,15 +30,16 @@ export function useDashboard() {
         const areaData = await fetchAreas();
         if (areaData && areaData.length > 0) {
           setAreas(areaData);
+          const hasPreferred = areaData.find((a) => a.name === initialLocation);
           const hasCakung = areaData.find((a) => a.name === "Cakung");
-          setLocation(hasCakung ? "Cakung" : areaData[0].name);
+          setLocation(hasPreferred ? initialLocation : hasCakung ? "Cakung" : areaData[0].name);
         }
       } catch (err) {
         console.error("Initial areas error:", err);
       }
     };
     void loadInitialData();
-  }, []);
+  }, [initialLocation]);
 
   const handlePredict = async () => {
     setIsLoading(true);

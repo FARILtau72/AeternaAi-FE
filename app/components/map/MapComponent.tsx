@@ -19,17 +19,19 @@ const DefaultIcon = L.icon({
 
 L.Marker.prototype.options.icon = DefaultIcon;
 
-const createCustomIcon = (color: string) => {
+const createCustomIcon = (color: string, isSelected: boolean) => {
   const hex = color.replace("#", "");
+  const size = isSelected ? 20 : 16;
+  const anchor = size / 2;
   return L.divIcon({
     className: "custom-marker",
     html: `
       <div style="
-        background-color: ${color}; 
-        width: 16px; 
-        height: 16px; 
-        border-radius: 50%; 
-        border: 2px solid white; 
+        background-color: ${color};
+        width: ${size}px;
+        height: ${size}px;
+        border-radius: 50%;
+        border: ${isSelected ? "3px solid #ffffff" : "2px solid #e2e8f0"};
         animation: glowPulse-${hex} 2s infinite;
       "></div>
       <style>
@@ -40,8 +42,8 @@ const createCustomIcon = (color: string) => {
         }
       </style>
     `,
-    iconSize: [16, 16],
-    iconAnchor: [8, 8],
+    iconSize: [size, size],
+    iconAnchor: [anchor, anchor],
   });
 };
 
@@ -55,7 +57,17 @@ function ChangeView({ center, zoom }: { center: [number, number]; zoom: number }
 
 const emptySubscribe = () => () => {};
 
-export default function MapComponent({ locations }: { locations: AutopilotLocation[] }) {
+interface MapComponentProps {
+  locations: AutopilotLocation[];
+  selectedLocation?: string | null;
+  onSelectLocation?: (locationName: string) => void;
+}
+
+export default function MapComponent({
+  locations,
+  selectedLocation,
+  onSelectLocation,
+}: MapComponentProps) {
   const isMounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -66,14 +78,14 @@ export default function MapComponent({ locations }: { locations: AutopilotLocati
     return (
       <div
         style={{
-          height: "400px",
+          height: "450px",
           width: "100%",
           background: "#1e293b",
           borderRadius: "10px",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          color: "#a0aec0",
+          color: "#94a3b8",
         }}
       >
         Memuat Peta...
@@ -81,51 +93,63 @@ export default function MapComponent({ locations }: { locations: AutopilotLocati
     );
   }
 
+  const activeLoc = selectedLocation
+    ? locations.find((l) => l.location === selectedLocation)
+    : locations[0];
+
   const center: [number, number] =
-    locations.length > 0 && locations[0].latitude && locations[0].longitude
-      ? [locations[0].latitude, locations[0].longitude]
-      : [-6.2, 106.816666];
+    activeLoc?.latitude && activeLoc?.longitude
+      ? [activeLoc.latitude, activeLoc.longitude]
+      : [-6.2, 106.8456];
+
+  const zoom = selectedLocation && activeLoc?.latitude ? 12 : 11;
 
   return (
     <MapContainer
       center={center}
-      zoom={11}
-      style={{ height: "400px", width: "100%", borderRadius: "10px", zIndex: 1 }}
+      zoom={zoom}
+      style={{ height: "450px", width: "100%", borderRadius: "10px", zIndex: 1 }}
     >
-      <ChangeView center={center} zoom={11} />
+      <ChangeView center={center} zoom={zoom} />
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         className="map-tiles-dark"
       />
-      {locations.map((loc, index) => {
+      {locations.map((loc) => {
         if (!loc.latitude || !loc.longitude) return null;
 
-        let markerColor = "#4299e1";
-        if (loc.status === "CRITICAL" || loc.status === "DANGER") markerColor = "#f56565";
-        else if (loc.status === "WARNING" || loc.status === "WASPADA") markerColor = "#ecc94b";
-        else if (loc.status === "SAFE" || loc.status === "AMAN") markerColor = "#48bb78";
+        let markerColor = "#2dd4a8";
+        const s = (loc.status || "").toUpperCase();
+        if (s === "CRITICAL" || s === "KRITIS" || s === "DANGER") markerColor = "#fb7185";
+        else if (s === "WARNING" || s === "WASPADA" || s === "SEDANG") markerColor = "#f59e0b";
+
+        const isSelected = selectedLocation === loc.location;
 
         return (
           <Marker
-            key={index}
+            key={loc.location}
             position={[loc.latitude, loc.longitude]}
-            icon={createCustomIcon(markerColor)}
+            icon={createCustomIcon(markerColor, isSelected)}
+            eventHandlers={{
+              click: () => onSelectLocation?.(loc.location),
+            }}
           >
             <Popup>
-              <div style={{ color: "#1a202c", minWidth: "150px" }}>
-                <h3 style={{ margin: "0 0 5px 0", fontSize: "14px", fontWeight: "bold" }}>{loc.location}</h3>
-                <p style={{ margin: "0 0 5px 0", fontSize: "12px", color: "#4a5568" }}>{loc.city}</p>
-                <div style={{ borderTop: "1px solid #e2e8f0", paddingTop: "5px", marginTop: "5px", fontSize: "12px" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "2px" }}>
+              <div style={{ color: "#0f172a", minWidth: "165px" }}>
+                <h3 style={{ margin: "0 0 4px 0", fontSize: "14px", fontWeight: "bold" }}>
+                  {loc.location}
+                </h3>
+                <p style={{ margin: "0 0 6px 0", fontSize: "12px", color: "#475569" }}>{loc.city}</p>
+                <div style={{ borderTop: "1px solid #cbd5e1", paddingTop: "6px", fontSize: "12px" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "3px" }}>
                     <span>Volume:</span> <strong>{loc.volume_ton} Ton</strong>
                   </div>
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "2px" }}>
-                    <span>Trucks:</span> <strong>{loc.trucks}</strong>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "3px" }}>
+                    <span>Armada:</span> <strong>{loc.trucks} Truk</strong>
                   </div>
                   <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span>Status:</span>
-                    <strong style={{ color: markerColor }}>{loc.status}</strong>
+                    <span>Status:</span> <strong>{loc.status}</strong>
                   </div>
                 </div>
               </div>
