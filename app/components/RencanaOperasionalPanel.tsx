@@ -2,7 +2,21 @@
 
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, CheckCircle2, CloudOff, CloudSun, Clock, Filter, Info, MessageSquare, ShieldAlert } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  CloudOff,
+  CloudSun,
+  Clock,
+  Filter,
+  Info,
+  Loader2,
+  MessageSquare,
+  RotateCcw,
+  ShieldAlert,
+  SlidersHorizontal,
+  Truck,
+} from "lucide-react";
 import { downloadOperationalPlanCsv, fetchOperationalPlan } from "@/services/wasteService";
 import type {
   CapacityWarningItem,
@@ -12,6 +26,7 @@ import type {
   PlanRowItem,
 } from "@/app/lib/types";
 import PlanControlsCard, { type PlanFormState } from "./PlanControlsCard";
+import OperationalAnalyticsCharts from "./OperationalAnalyticsCharts";
 
 function getTodayJakartaIso(): string {
   const now = new Date();
@@ -112,7 +127,9 @@ export default function RencanaOperasionalPanel({
   const [isExporting, setIsExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [riskFilter, setRiskFilter] = useState<string>("SEMUA");
+  const [cityFilter, setCityFilter] = useState<string>("SEMUA");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [actionTab, setActionTab] = useState<"defisit" | "h1">("defisit");
 
   const executePlan = useCallback(async (targetForm: PlanFormState) => {
     setIsLoading(true);
@@ -195,6 +212,15 @@ export default function RencanaOperasionalPanel({
 
     setForm(nextForm);
     setRiskFilter("SEMUA");
+    setCityFilter("SEMUA");
+    void executePlan(nextForm);
+  };
+
+  // Fitur Tambahan: Simulasi Cepat Mitigasi Defisit (What-If 1-Klik)
+  const applyQuickWhatIf = (patch: Partial<PlanFormState>, label: string) => {
+    const nextForm: PlanFormState = { ...form, ...patch, skenario: "kustom" };
+    setForm(nextForm);
+    toast.info(`Menjalankan simulasi: ${label}`);
     void executePlan(nextForm);
   };
 
@@ -224,6 +250,7 @@ export default function RencanaOperasionalPanel({
     const rows: PlanRowItem[] = planData?.rencana_harian || [];
     return rows.filter((row) => {
       if (riskFilter !== "SEMUA" && row.level_risiko !== riskFilter) return false;
+      if (cityFilter !== "SEMUA" && row.kota !== cityFilter) return false;
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const hay = `${row.kecamatan} ${row.kota} ${row.zona} ${row.tanggal}`.toLowerCase();
@@ -231,15 +258,28 @@ export default function RencanaOperasionalPanel({
       }
       return true;
     });
-  }, [planData, riskFilter, searchQuery]);
+  }, [planData, riskFilter, cityFilter, searchQuery]);
+
+  const earlyPickupRows = useMemo(() => {
+    return (planData?.rencana_harian || []).filter((r) => r.perlu_angkut_awal);
+  }, [planData]);
+
+  const handleFocusKecamatanInTable = (kecName: string) => {
+    setSearchQuery(kecName);
+    setRiskFilter("SEMUA");
+    setCityFilter("SEMUA");
+    const el = document.getElementById("tabel-jadwal-operasional");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const weatherStatus = planData?.status_cuaca;
   const ringkasan = planData?.ringkasan;
   const warnings: CapacityWarningItem[] = planData?.peringatan_kapasitas || [];
   const sensitivityList: EventSensitivityItem[] = planData?.analisis_sensitivitas_event || [];
+  const dailyEffectiveTonPerTruck = form.kapasitas_truk_ton * form.ritase_per_truk_per_hari;
 
   return (
-    <div>
+    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       <PlanControlsCard
         form={form}
         setForm={setForm}
@@ -254,37 +294,57 @@ export default function RencanaOperasionalPanel({
 
       {error && (
         <div
+          role="alert"
           style={{
-            background: "var(--accent-red-dim)",
-            border: "1px solid rgba(239, 68, 68, 0.35)",
+            background: "var(--banner-danger-bg)",
+            border: "1px solid var(--banner-danger-border)",
             borderRadius: "var(--radius-md)",
             padding: "12px 16px",
-            marginBottom: 18,
-            color: "#fca5a5",
+            color: "var(--banner-danger-text)",
             fontSize: 13,
             display: "flex",
             alignItems: "center",
-            gap: 8,
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 10,
           }}
         >
-          <AlertTriangle size={16} />
-          <span>{error}</span>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+            <AlertTriangle size={16} />
+            {error}
+          </span>
+          <button type="button" className="btn btn-sm" onClick={() => void executePlan(form)}>
+            Coba Hitung Ulang
+          </button>
+        </div>
+      )}
+
+      {isLoading && !planData && (
+        <div className="card" style={{ padding: "40px 20px", textAlign: "center", color: "var(--text-secondary)" }}>
+          <Loader2 size={24} className="animate-spin" style={{ margin: "0 auto 10px", color: "var(--accent-green)" }} />
+          <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text-heading)" }}>
+            Menghitung Rencana Armada 44 Kecamatan...
+          </div>
+          <p style={{ fontSize: 12.5, color: "var(--text-muted)", margin: "4px 0 0" }}>
+            Mengambil prakiraan cuaca Open-Meteo dan menghitung kuantil ketidakpastian P10/P50/P90.
+          </p>
         </div>
       )}
 
       {planData && (
         <>
+          {/* Banner Status Cuaca */}
           {weatherStatus && (() => {
             const isWeatherFallback = Boolean(weatherStatus.is_fallback ?? weatherStatus.fallback_aktif);
             const weatherDesc = weatherStatus.label || weatherStatus.keterangan || weatherStatus.sumber;
             return (
               <div
+                role="status"
                 style={{
-                  background: isWeatherFallback ? "var(--accent-orange-dim)" : "var(--accent-blue-dim)",
-                  border: `1px solid ${isWeatherFallback ? "rgba(245, 158, 11, 0.35)" : "rgba(56, 189, 248, 0.3)"}`,
+                  background: isWeatherFallback ? "var(--banner-warn-bg)" : "var(--banner-info-bg)",
+                  border: `1px solid ${isWeatherFallback ? "var(--banner-warn-border)" : "var(--banner-info-border)"}`,
                   borderRadius: "var(--radius-md)",
                   padding: "10px 14px",
-                  marginBottom: 18,
                   display: "flex",
                   flexWrap: "wrap",
                   justifyContent: "space-between",
@@ -293,28 +353,34 @@ export default function RencanaOperasionalPanel({
                   fontSize: 12.5,
                 }}
               >
-                <div style={{ display: "flex", alignItems: "center", gap: 8, color: isWeatherFallback ? "#fcd34d" : "#bae6fd" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    color: isWeatherFallback ? "var(--banner-warn-title)" : "var(--banner-info-text)",
+                  }}
+                >
                   {isWeatherFallback ? <CloudOff size={16} /> : <CloudSun size={16} />}
                   <span>
                     <strong>Status Cuaca:</strong> {weatherDesc}
                   </span>
                 </div>
-                {isWeatherFallback && (
-                  <span className="badge badge-warning">Mode Fallback Aktif</span>
-                )}
+                {isWeatherFallback && <span className="badge badge-warning">Mode Fallback Aktif</span>}
               </div>
             );
           })()}
 
+          {/* 4 Kartu KPI Simetris */}
           {ringkasan && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" style={{ marginBottom: 20 }}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
               <div className="stat-card">
                 <span className="stat-label">Estimasi Volume ({ringkasan.horizon_hari} Hari)</span>
                 <div className="stat-value">
                   {Number(ringkasan.total_prediksi_p50_ton || 0).toLocaleString("id-ID", { maximumFractionDigits: 1 })}
                   <span className="unit">Ton (P50)</span>
                 </div>
-                <span className="stat-trend" style={{ color: "var(--text-secondary)" }}>
+                <span className="stat-trend tabular-nums">
                   Batas atas P90: {Number(ringkasan.total_prediksi_p90_ton || 0).toLocaleString("id-ID", { maximumFractionDigits: 1 })} Ton
                 </span>
               </div>
@@ -322,15 +388,13 @@ export default function RencanaOperasionalPanel({
               <div className="stat-card">
                 <span className="stat-label">Kebutuhan vs Armada (Truk-Hari)</span>
                 <div className="stat-value">
-                  {ringkasan.total_truk_hari_dibutuhkan}
-                  <span className="fraction"> / {ringkasan.total_truk_hari_tersedia}</span>
+                  {ringkasan.total_truk_hari_dibutuhkan.toLocaleString("id-ID")}
+                  <span className="fraction"> / {ringkasan.total_truk_hari_tersedia.toLocaleString("id-ID")}</span>
                 </div>
-                <span
-                  className={`stat-trend ${ringkasan.selisih_truk_hari_total >= 0 ? "positive" : "negative"}`}
-                >
+                <span className={`stat-trend tabular-nums ${ringkasan.selisih_truk_hari_total >= 0 ? "positive" : "negative"}`}>
                   {ringkasan.selisih_truk_hari_total >= 0
-                    ? `Surplus ${ringkasan.selisih_truk_hari_total} truk-hari`
-                    : `Defisit ${Math.abs(ringkasan.selisih_truk_hari_total)} truk-hari`}
+                    ? `Surplus +${ringkasan.selisih_truk_hari_total.toLocaleString("id-ID")} truk-hari`
+                    : `Defisit ${Math.abs(ringkasan.selisih_truk_hari_total).toLocaleString("id-ID")} truk-hari`}
                 </span>
               </div>
 
@@ -340,93 +404,286 @@ export default function RencanaOperasionalPanel({
                   {warnings.length}
                   <span className="unit">Peringatan</span>
                 </div>
-                <span className="stat-trend" style={{ color: "var(--text-secondary)" }}>
+                <span className="stat-trend tabular-nums">
                   {ringkasan.baris_kritis} Kritis · {ringkasan.baris_waspada} Waspada
                 </span>
               </div>
 
               <div className="stat-card">
-                <span className="stat-label">Antisipasi Angkut Awal &amp; SDM PJLP</span>
+                <span className="stat-label">Angkut Awal (H-1) &amp; SDM PJLP</span>
                 <div className="stat-value" style={{ color: "var(--accent-blue)" }}>
                   {ringkasan.baris_saran_angkut_awal}
                   <span className="unit">Titik H-1</span>
                 </div>
-                <span className="stat-trend" style={{ color: "var(--text-secondary)" }}>
-                  Puncak: {ringkasan.puncak_kebutuhan_truk_harian} truk/hari · PJLP:{" "}
-                  {Number(ringkasan.total_pjlp_teralokasi ?? 12881).toLocaleString("id-ID")} org
+                <span className="stat-trend tabular-nums">
+                  Puncak: {ringkasan.puncak_kebutuhan_truk_harian.toLocaleString("id-ID")} truk/hr ·{" "}
+                  {Number(ringkasan.total_pjlp_teralokasi ?? 12881).toLocaleString("id-ID")} PJLP
                 </span>
               </div>
             </div>
           )}
 
-          {warnings.length > 0 && (
-            <div className="card" style={{ marginBottom: 20, borderColor: "rgba(239, 68, 68, 0.35)" }}>
-              <div className="card-header" style={{ marginBottom: 12 }}>
-                <span className="card-title" style={{ display: "flex", alignItems: "center", gap: 8, color: "#fca5a5" }}>
-                  <ShieldAlert size={18} style={{ color: "var(--accent-red)" }} />
-                  Daftar Peringatan Kapasitas ({warnings.length})
-                </span>
-                <span className="badge badge-critical">Butuh Relokasi / Ritase Ekstra</span>
+          {/* FITUR BARU 1: Simulator Cepat What-If Mitigasi Defisit (1-Klik Real-Time) */}
+          <section
+            aria-label="Simulasi cepat mitigasi defisit armada"
+            className="card"
+            style={{ padding: "14px 18px" }}
+          >
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 12,
+              }}
+            >
+              <div>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13.5, fontWeight: 700, color: "var(--text-heading)" }}>
+                  <SlidersHorizontal size={15} style={{ color: "var(--accent-green)" }} />
+                  Simulator Cepat Mitigasi Defisit (What-If Real-Time)
+                </div>
+                <p className="tabular-nums" style={{ fontSize: 12, color: "var(--text-secondary)", margin: "3px 0 0" }}>
+                  Kapasitas aktif: <strong>{form.kapasitas_truk_ton} T × {form.ritase_per_truk_per_hari} rit = {dailyEffectiveTonPerTruck.toFixed(1)} T/truk/hr</strong>{" "}
+                  · Armada: <strong>{form.armada_tersedia_global.toLocaleString("id-ID")} unit</strong>. Uji skenario solusi antrean secara instan:
+                </p>
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 240, overflowY: "auto" }}>
-                {warnings.slice(0, 25).map((w, idx) => (
-                  <div
-                    key={`${w.tanggal}-${w.kecamatan}-${idx}`}
-                    style={{
-                      background: "var(--bg-input)",
-                      borderLeft: "4px solid var(--accent-red)",
-                      borderRadius: "var(--radius-sm)",
-                      padding: "10px 14px",
-                      fontSize: 12.5,
-                    }}
+
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                <button
+                  type="button"
+                  className={`btn btn-sm ${form.ritase_per_truk_per_hari === 1.5 ? "btn-primary" : ""}`}
+                  disabled={isLoading}
+                  onClick={() => applyQuickWhatIf({ ritase_per_truk_per_hari: 1.5 }, "Ritase 1,5x/hari")}
+                >
+                  <Truck size={13} /> Uji 1,5 Rit/Hari
+                </button>
+                <button
+                  type="button"
+                  className={`btn btn-sm ${form.ritase_per_truk_per_hari === 2 ? "btn-primary" : ""}`}
+                  disabled={isLoading}
+                  onClick={() => applyQuickWhatIf({ ritase_per_truk_per_hari: 2 }, "Ritase 2,0x/hari")}
+                >
+                  <Truck size={13} /> Uji 2,0 Rit/Hari
+                </button>
+                <button
+                  type="button"
+                  className={`btn btn-sm ${form.armada_tersedia_global === 1700 ? "btn-primary" : ""}`}
+                  disabled={isLoading}
+                  onClick={() => applyQuickWhatIf({ armada_tersedia_global: 1700 }, "Armada Maks DLH 1.700 unit")}
+                >
+                  Armada Maks 1.700
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  disabled={isLoading}
+                  onClick={() =>
+                    applyQuickWhatIf(
+                      { kapasitas_truk_ton: 6, ritase_per_truk_per_hari: 1, armada_tersedia_global: 1650 },
+                      "Reset ke Basis DLH (6T × 1 rit · 1.650 unit)"
+                    )
+                  }
+                >
+                  <RotateCcw size={13} /> Reset Basis DLH
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* FITUR BARU 2: Grafik Tren Harian P10/P50/P90 & Distribusi 6 Wilayah */}
+          <OperationalAnalyticsCharts
+            rows={planData.rencana_harian || []}
+            fleetCapacityGlobal={form.armada_tersedia_global}
+            selectedCity={cityFilter}
+            onSelectCity={setCityFilter}
+          />
+
+          {/* FITUR BARU 3: Pusat Aksi Mitigasi Penumpukan (Tabbed: Defisit & Relokasi | Angkut Awal H-1) */}
+          {(warnings.length > 0 || earlyPickupRows.length > 0) && (
+            <section className="card" aria-label="Pusat aksi mitigasi penumpukan">
+              <div className="card-header" style={{ marginBottom: 12 }}>
+                <div>
+                  <h3 className="card-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <ShieldAlert size={17} style={{ color: warnings.length > 0 ? "var(--accent-coral)" : "var(--accent-blue)" }} />
+                    Pusat Aksi Mitigasi Penumpukan &amp; Relokasi
+                  </h3>
+                  <p style={{ fontSize: 12, color: "var(--text-muted)", margin: "3px 0 0" }}>
+                    Klik kecamatan untuk langsung menyorot baris jadwalnya pada tabel operasional di bawah.
+                  </p>
+                </div>
+
+                <div role="tablist" aria-label="Kategori aksi mitigasi" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={actionTab === "defisit"}
+                    className={`btn btn-sm ${actionTab === "defisit" ? "btn-primary" : ""}`}
+                    onClick={() => setActionTab("defisit")}
                   >
-                    <div style={{ fontWeight: 700, color: "var(--text-heading)" }}>
-                      [{w.tanggal}] {w.kecamatan} — Butuh {w.kebutuhan_truk} truk, tersedia {w.armada_tersedia}
-                      {w.defisit_truk > 0 ? ` (Defisit ${w.defisit_truk})` : ""}
-                    </div>
-                    <div style={{ color: "var(--text-secondary)", marginTop: 3 }}>{w.pesan}</div>
-                    {w.saran_relokasi && (
-                      <div style={{ color: "var(--accent-green)", marginTop: 3, fontSize: 12 }}>{w.saran_relokasi}</div>
-                    )}
-                  </div>
-                ))}
+                    Defisit &amp; Relokasi ({warnings.length})
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={actionTab === "h1"}
+                    className={`btn btn-sm ${actionTab === "h1" ? "btn-primary" : ""}`}
+                    onClick={() => setActionTab("h1")}
+                  >
+                    Angkut Awal H-1 ({earlyPickupRows.length})
+                  </button>
+                </div>
               </div>
-            </div>
+
+              {actionTab === "defisit" ? (
+                warnings.length > 0 ? (
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 360px), 1fr))", gap: 10, maxHeight: 280, overflowY: "auto", paddingRight: 4 }}>
+                    {warnings.slice(0, 24).map((w, idx) => (
+                      <div
+                        key={`${w.tanggal}-${w.kecamatan}-${idx}`}
+                        style={{
+                          background: "var(--bg-input)",
+                          border: "1px solid var(--banner-danger-border)",
+                          borderRadius: "var(--radius-md)",
+                          padding: "12px 14px",
+                          display: "flex",
+                          flexDirection: "column",
+                          justifyContent: "space-between",
+                          gap: 6,
+                          fontSize: 12.5,
+                        }}
+                      >
+                        <div>
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 4 }}>
+                            <strong style={{ color: "var(--text-heading)" }}>
+                              {w.kecamatan} · {w.tanggal}
+                            </strong>
+                            <span className="badge badge-critical tabular-nums">
+                              Defisit {w.defisit_truk} truk
+                            </span>
+                          </div>
+                          <div className="tabular-nums" style={{ color: "var(--text-secondary)", fontSize: 12 }}>
+                            Butuh <strong>{w.kebutuhan_truk}</strong> truk, tersedia <strong>{w.armada_tersedia}</strong> unit. {w.pesan}
+                          </div>
+                          {w.saran_relokasi && (
+                            <div style={{ color: "var(--accent-green)", marginTop: 4, fontSize: 11.5, fontWeight: 600 }}>
+                              {w.saran_relokasi}
+                            </div>
+                          )}
+                        </div>
+                        <div>
+                          <button
+                            type="button"
+                            className="btn btn-sm"
+                            style={{ minHeight: 34, padding: "4px 10px", fontSize: 11.5 }}
+                            onClick={() => handleFocusKecamatanInTable(w.kecamatan)}
+                          >
+                            Saring {w.kecamatan} di Tabel
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div style={{ padding: "18px 14px", borderRadius: "var(--radius-md)", background: "var(--bg-input)", fontSize: 13, color: "var(--accent-green)" }}>
+                    Tidak ada defisit kapasitas armada pada skenario aktif ini. Seluruh 44 kecamatan terpenuhi.
+                  </div>
+                )
+              ) : earlyPickupRows.length > 0 ? (
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 340px), 1fr))", gap: 10, maxHeight: 280, overflowY: "auto", paddingRight: 4 }}>
+                  {earlyPickupRows.slice(0, 24).map((r, idx) => (
+                    <div
+                      key={`${r.tanggal}-${r.kecamatan}-h1-${idx}`}
+                      style={{
+                        background: "var(--bg-input)",
+                        border: "1px solid var(--banner-warn-border)",
+                        borderRadius: "var(--radius-md)",
+                        padding: "12px 14px",
+                        display: "flex",
+                        flexDirection: "column",
+                        justifyContent: "space-between",
+                        gap: 6,
+                        fontSize: 12.5,
+                      }}
+                    >
+                      <div>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 4 }}>
+                          <strong style={{ color: "var(--text-heading)" }}>
+                            {r.kecamatan} ({r.kota})
+                          </strong>
+                          <span className="badge badge-warning tabular-nums">{r.tanggal}</span>
+                        </div>
+                        <div style={{ color: "var(--banner-warn-title)", fontSize: 12, fontWeight: 600 }}>
+                          {r.saran_angkut_awal || "Kosongkan TPS lebih awal H-1 sebelum puncak esok hari."}
+                        </div>
+                        <div style={{ color: "var(--text-secondary)", fontSize: 11.5, marginTop: 3 }}>
+                          Jendela: {r.jendela_waktu} · P90 {r.prediksi_p90_ton} T ({r.kebutuhan_truk} truk)
+                        </div>
+                      </div>
+                      <div>
+                        <button
+                          type="button"
+                          className="btn btn-sm"
+                          style={{ minHeight: 34, padding: "4px 10px", fontSize: 11.5 }}
+                          onClick={() => handleFocusKecamatanInTable(r.kecamatan)}
+                        >
+                          Lihat Jadwal {r.kecamatan}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div style={{ padding: "18px 14px", borderRadius: "var(--radius-md)", background: "var(--bg-input)", fontSize: 13, color: "var(--text-secondary)" }}>
+                  Belum ada kecamatan yang memerlukan angkut awal H-1 pada rentang tanggal ini.
+                </div>
+              )}
+            </section>
           )}
 
+          {/* Sensitivitas Event ±50% */}
           {sensitivityList.length > 0 && (
-            <div className="card" style={{ marginBottom: 20 }}>
+            <section className="card" aria-label="Analisis sensitivitas event">
               <div className="card-header" style={{ marginBottom: 12 }}>
-                <span className="card-title">Analisis Sensitivitas Keramaian Event (±50% Kehadiran)</span>
+                <h3 className="card-title">Analisis Sensitivitas Keramaian Event (±50% Kehadiran)</h3>
                 <span className="badge badge-warning">Timbulan Event Berstatus Asumsi</span>
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                 {sensitivityList.slice(0, 4).map((item, idx) => (
-                  <div key={`${item.tanggal}-${item.kecamatan}-${idx}`} style={{ background: "var(--bg-input)", padding: 12, borderRadius: "var(--radius-md)" }}>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: "var(--text-heading)", marginBottom: 8 }}>
-                      {item.tanggal} · {item.kecamatan} — {item.nama_event} ({item.kelas_event})
+                  <div
+                    key={`${item.tanggal}-${item.kecamatan}-${idx}`}
+                    style={{
+                      background: "var(--surface-subtle)",
+                      border: "1px solid var(--border-primary)",
+                      padding: 14,
+                      borderRadius: "var(--radius-md)",
+                    }}
+                  >
+                    <div style={{ fontSize: 13.5, fontWeight: 700, color: "var(--text-heading)", marginBottom: 10 }}>
+                      {item.tanggal} · {item.kecamatan}: {item.nama_event} ({item.kelas_event})
                     </div>
-                    <div style={{ overflowX: "auto" }}>
+                    <div className="table-scroll">
                       <table className="data-table">
                         <thead>
                           <tr>
                             <th>Skenario Kehadiran</th>
-                            <th>Estimasi Pengunjung</th>
-                            <th>Tambahan Sampah (Min–Maks)</th>
-                            <th>Total Prediksi P90</th>
-                            <th>Kebutuhan Truk</th>
-                            <th>Selisih vs Dasar</th>
+                            <th className="num">Estimasi Pengunjung</th>
+                            <th className="num">Tambahan Sampah</th>
+                            <th className="num">Total P90</th>
+                            <th className="num">Kebutuhan Truk</th>
+                            <th className="num">Selisih vs Dasar</th>
                           </tr>
                         </thead>
                         <tbody>
                           {item.skenario_sensitivitas.map((s: EventSensitivityScenario, sIdx: number) => (
                             <tr key={sIdx}>
                               <td style={{ fontWeight: 600 }}>{s.skenario_kehadiran}</td>
-                              <td>{Number(s.estimasi_kehadiran_jiwa).toLocaleString("id-ID")} jiwa</td>
-                              <td>{s.tambahan_sampah_ton_min}–{s.tambahan_sampah_ton_maks} Ton</td>
-                              <td>{s.total_prediksi_p90_ton} Ton</td>
-                              <td style={{ fontWeight: 700 }}>{s.kebutuhan_truk} truk</td>
+                              <td className="num">{Number(s.estimasi_kehadiran_jiwa).toLocaleString("id-ID")} jiwa</td>
+                              <td className="num">{s.tambahan_sampah_ton_min}–{s.tambahan_sampah_ton_maks} T</td>
+                              <td className="num">{s.total_prediksi_p90_ton} T</td>
+                              <td className="num" style={{ fontWeight: 700 }}>{s.kebutuhan_truk} truk</td>
                               <td
+                                className="num"
                                 style={{
                                   color:
                                     s.selisih_kebutuhan_truk_vs_dasar > 0
@@ -434,7 +691,7 @@ export default function RencanaOperasionalPanel({
                                       : s.selisih_kebutuhan_truk_vs_dasar < 0
                                       ? "var(--accent-green)"
                                       : "var(--text-secondary)",
-                                  fontWeight: 600,
+                                  fontWeight: 700,
                                 }}
                               >
                                 {s.selisih_kebutuhan_truk_vs_dasar > 0
@@ -450,10 +707,11 @@ export default function RencanaOperasionalPanel({
                   </div>
                 ))}
               </div>
-            </div>
+            </section>
           )}
 
-          <div className="card" style={{ marginBottom: 20 }}>
+          {/* Tabel Jadwal Pengangkutan Utama (Sticky Header + Uniform Toolbar + Tabular Nums) */}
+          <section id="tabel-jadwal-operasional" className="card" aria-label="Tabel jadwal pengangkutan">
             <div
               style={{
                 display: "flex",
@@ -465,11 +723,11 @@ export default function RencanaOperasionalPanel({
               }}
             >
               <div>
-                <h3 className="card-title" style={{ margin: 0 }}>
-                  Jadwal Pengangkutan &amp; Kebutuhan Truk ({filteredRows.length} baris)
+                <h3 className="card-title">
+                  Jadwal Pengangkutan &amp; Kebutuhan Truk ({filteredRows.length.toLocaleString("id-ID")} baris)
                 </h3>
-                <p style={{ fontSize: 12, color: "var(--text-muted)", margin: "4px 0 0" }}>
-                  Interval P10/P50/P90 dihitung dari kuantil residual data simulasi per zona; risiko memakai batas atas P90.
+                <p style={{ fontSize: 12, color: "var(--text-muted)", margin: "3px 0 0" }}>
+                  Interval P10/P50/P90 dihitung dari kuantil residual simulasi per zona; risiko memakai batas atas P90.
                 </p>
               </div>
 
@@ -477,50 +735,42 @@ export default function RencanaOperasionalPanel({
                 {selectedLocation && searchQuery !== selectedLocation && (
                   <button
                     type="button"
-                    className="btn"
-                    style={{ padding: "5px 10px", fontSize: 11.5 }}
+                    className="btn btn-sm"
                     onClick={() => setSearchQuery(selectedLocation)}
                   >
                     Filter Peta: {selectedLocation}
                   </button>
                 )}
-                {searchQuery && (
+                {(searchQuery || riskFilter !== "SEMUA" || cityFilter !== "SEMUA") && (
                   <button
                     type="button"
-                    className="btn"
-                    style={{ padding: "5px 10px", fontSize: 11.5 }}
-                    onClick={() => setSearchQuery("")}
+                    className="btn btn-sm"
+                    onClick={() => {
+                      setSearchQuery("");
+                      setRiskFilter("SEMUA");
+                      setCityFilter("SEMUA");
+                    }}
                   >
                     Reset Filter
                   </button>
                 )}
-                <Filter size={14} style={{ color: "var(--text-muted)" }} />
-                <input
-                  type="text"
-                  placeholder="Cari kecamatan / tanggal..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  style={{
-                    background: "var(--bg-input)",
-                    border: "1px solid var(--border-light)",
-                    color: "var(--text-primary)",
-                    borderRadius: "var(--radius-sm)",
-                    padding: "6px 10px",
-                    fontSize: 12,
-                    width: 190,
-                  }}
-                />
+                <div style={{ position: "relative", display: "inline-flex", alignItems: "center" }}>
+                  <Filter size={14} style={{ position: "absolute", left: 10, color: "var(--text-muted)", pointerEvents: "none" }} />
+                  <input
+                    type="text"
+                    aria-label="Cari kecamatan, kota, atau tanggal"
+                    placeholder="Cari kecamatan / tanggal..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="form-input-compact"
+                    style={{ paddingLeft: 30, width: 205 }}
+                  />
+                </div>
                 <select
+                  aria-label="Saring berdasarkan level risiko"
                   value={riskFilter}
                   onChange={(e) => setRiskFilter(e.target.value)}
-                  style={{
-                    background: "var(--bg-input)",
-                    border: "1px solid var(--border-light)",
-                    color: "var(--text-primary)",
-                    borderRadius: "var(--radius-sm)",
-                    padding: "6px 10px",
-                    fontSize: 12,
-                  }}
+                  className="form-select-compact"
                 >
                   <option value="SEMUA">Semua Risiko</option>
                   <option value="KRITIS">KRITIS</option>
@@ -530,111 +780,144 @@ export default function RencanaOperasionalPanel({
               </div>
             </div>
 
-            <div style={{ overflowX: "auto", maxHeight: 520, overflowY: "auto" }}>
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Prioritas</th>
-                    <th>Tanggal</th>
-                    <th>Kecamatan &amp; Zona</th>
-                    <th>Hujan</th>
-                    <th>Prediksi P10 / P50 / P90</th>
-                    <th>Truk (Butuh / Ada / Selisih)</th>
-                    <th>Risiko</th>
-                    <th>Jendela Jadwal &amp; Saran</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredRows.slice(0, 120).map((r, idx) => {
-                    const riskClass =
-                      r.level_risiko === "KRITIS"
-                        ? "badge-critical"
-                        : r.level_risiko === "WASPADA"
-                        ? "badge-warning"
-                        : "badge-success";
+            {filteredRows.length === 0 ? (
+              <div
+                style={{
+                  padding: "32px 16px",
+                  textAlign: "center",
+                  background: "var(--bg-input)",
+                  border: "1px dashed var(--border-light)",
+                  borderRadius: "var(--radius-md)",
+                  color: "var(--text-secondary)",
+                  fontSize: 13,
+                }}
+              >
+                Tidak ada jadwal yang cocok dengan filter aktif ({cityFilter !== "SEMUA" ? cityFilter : "Semua Wilayah"} · {riskFilter}).
+                <div style={{ marginTop: 10 }}>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() => {
+                      setSearchQuery("");
+                      setRiskFilter("SEMUA");
+                      setCityFilter("SEMUA");
+                    }}
+                  >
+                    Tampilkan Semua Baris
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="table-scroll table-scroll-sticky" style={{ maxHeight: 520, overflowY: "auto" }}>
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th className="num">Prioritas</th>
+                      <th>Tanggal</th>
+                      <th>Kecamatan &amp; Zona</th>
+                      <th className="num">Hujan</th>
+                      <th className="num">Prediksi P10 / P50 / P90</th>
+                      <th className="num">Truk (Butuh / Ada)</th>
+                      <th>Risiko</th>
+                      <th>Jendela Jadwal &amp; Saran</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredRows.slice(0, 120).map((r, idx) => {
+                      const riskClass =
+                        r.level_risiko === "KRITIS"
+                          ? "badge-critical"
+                          : r.level_risiko === "WASPADA"
+                          ? "badge-warning"
+                          : "badge-success";
 
-                    return (
-                      <tr key={`${r.tanggal}-${r.kecamatan}-${idx}`}>
-                        <td style={{ fontWeight: 700, color: "var(--text-heading)" }}>#{r.urutan_prioritas}</td>
-                        <td>
-                          <div style={{ fontWeight: 600 }}>{r.tanggal}</div>
-                          <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{r.hari}</div>
-                        </td>
-                        <td>
-                          <div style={{ fontWeight: 600, color: "var(--text-heading)" }}>{r.kecamatan}</div>
-                          <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
-                            {r.kota} · {r.zona}
-                          </div>
-                          {r.info_event && (
-                            <div style={{ fontSize: 11, color: "var(--accent-blue)", marginTop: 2 }}>{r.info_event}</div>
-                          )}
-                        </td>
-                        <td>{r.curah_hujan_mm} mm</td>
-                        <td>
-                          <div style={{ fontWeight: 700 }}>
-                            {r.prediksi_p50_ton} T{" "}
-                            <span style={{ fontWeight: 400, fontSize: 11, color: "var(--text-muted)" }}>(P50)</span>
-                          </div>
-                          <div style={{ fontSize: 11, color: "var(--text-secondary)" }}>
-                            P10: {r.prediksi_p10_ton}T · P90: {r.prediksi_p90_ton}T
-                          </div>
-                        </td>
-                        <td>
-                          <div style={{ fontWeight: 700 }}>
-                            {r.kebutuhan_truk} / {r.armada_tersedia} truk
-                          </div>
-                          <div
-                            style={{
-                              fontSize: 11,
-                              color: r.selisih_truk < 0 ? "var(--accent-coral)" : "var(--accent-green)",
-                              fontWeight: 600,
-                            }}
-                          >
-                            {r.selisih_truk < 0 ? `Defisit ${Math.abs(r.selisih_truk)}` : `Surplus +${r.selisih_truk}`} (
-                            {r.basis_perhitungan_truk})
-                          </div>
-                        </td>
-                        <td>
-                          <span className={`badge ${riskClass}`}>{r.level_risiko}</span>
-                        </td>
-                        <td style={{ minWidth: 230 }}>
-                          <div style={{ display: "flex", alignItems: "center", gap: 5, fontWeight: 600, fontSize: 12 }}>
-                            <Clock size={12} style={{ color: "var(--accent-blue)", flexShrink: 0 }} />
-                            {r.jendela_waktu}
-                          </div>
-                          {r.perlu_angkut_awal && r.saran_angkut_awal && (
+                      return (
+                        <tr key={`${r.tanggal}-${r.kecamatan}-${idx}`}>
+                          <td className="num" style={{ fontWeight: 700, color: "var(--text-heading)" }}>
+                            #{r.urutan_prioritas}
+                          </td>
+                          <td style={{ whiteSpace: "nowrap" }}>
+                            <div className="tabular-nums" style={{ fontWeight: 600 }}>{r.tanggal}</div>
+                            <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{r.hari}</div>
+                          </td>
+                          <td>
+                            <div style={{ fontWeight: 600, color: "var(--text-heading)" }}>{r.kecamatan}</div>
+                            <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
+                              {r.kota} · {r.zona}
+                            </div>
+                            {r.info_event && (
+                              <div style={{ fontSize: 11, color: "var(--accent-blue)", marginTop: 2 }}>{r.info_event}</div>
+                            )}
+                          </td>
+                          <td className="num" style={{ whiteSpace: "nowrap" }}>{r.curah_hujan_mm} mm</td>
+                          <td className="num" style={{ whiteSpace: "nowrap" }}>
+                            <div style={{ fontWeight: 700 }}>
+                              {r.prediksi_p50_ton} T{" "}
+                              <span style={{ fontWeight: 400, fontSize: 11, color: "var(--text-muted)" }}>(P50)</span>
+                            </div>
+                            <div style={{ fontSize: 11, color: "var(--text-secondary)" }}>
+                              {r.prediksi_p10_ton}–{r.prediksi_p90_ton} T
+                            </div>
+                          </td>
+                          <td className="num" style={{ whiteSpace: "nowrap" }}>
+                            <div style={{ fontWeight: 700 }}>
+                              {r.kebutuhan_truk} / {r.armada_tersedia} truk
+                            </div>
                             <div
                               style={{
-                                marginTop: 4,
                                 fontSize: 11,
-                                color: "#fbbf24",
-                                background: "rgba(245, 158, 11, 0.12)",
-                                padding: "3px 6px",
-                                borderRadius: 4,
+                                color: r.selisih_truk < 0 ? "var(--accent-coral)" : "var(--accent-green)",
+                                fontWeight: 600,
                               }}
                             >
-                              {r.saran_angkut_awal}
+                              {r.selisih_truk < 0 ? `Defisit ${Math.abs(r.selisih_truk)}` : `Surplus +${r.selisih_truk}`} ({r.basis_perhitungan_truk})
                             </div>
-                          )}
-                          <div style={{ fontSize: 11, color: "var(--text-secondary)", marginTop: 3 }}>
-                            {r.rekomendasi_aksi}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-            {filteredRows.length > 120 && (
-              <div style={{ paddingTop: 10, fontSize: 12, color: "var(--text-muted)" }}>
-                Menampilkan 120 dari {filteredRows.length} baris. Gunakan filter pencarian atau Unduh CSV untuk data lengkap.
+                          </td>
+                          <td>
+                            <span className={`badge ${riskClass}`}>{r.level_risiko}</span>
+                          </td>
+                          <td style={{ minWidth: 230 }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: 5, fontWeight: 600, fontSize: 12 }}>
+                              <Clock size={12} style={{ color: "var(--accent-blue)", flexShrink: 0 }} />
+                              {r.jendela_waktu}
+                            </div>
+                            {r.perlu_angkut_awal && r.saran_angkut_awal && (
+                              <div
+                                style={{
+                                  marginTop: 4,
+                                  fontSize: 11,
+                                  color: "var(--banner-warn-title)",
+                                  background: "var(--banner-warn-bg)",
+                                  border: "1px solid var(--banner-warn-border)",
+                                  padding: "3px 7px",
+                                  borderRadius: 4,
+                                }}
+                              >
+                                {r.saran_angkut_awal}
+                              </div>
+                            )}
+                            <div style={{ fontSize: 11.5, color: "var(--text-secondary)", marginTop: 3 }}>
+                              {r.rekomendasi_aksi}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             )}
-          </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="card">
+            {filteredRows.length > 120 && (
+              <div style={{ paddingTop: 10, fontSize: 12, color: "var(--text-muted)" }}>
+                Menampilkan 120 dari {filteredRows.length.toLocaleString("id-ID")} baris. Gunakan filter pencarian/wilayah atau Ekspor CSV untuk data lengkap.
+              </div>
+            )}
+          </section>
+
+          {/* 2 Kartu Bawah Sejajar (WhatsApp & Transparansi) */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+            <div className="card flex flex-col justify-between h-full">
               <div className="card-header" style={{ marginBottom: 10 }}>
                 <span className="card-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <MessageSquare size={16} style={{ color: "var(--accent-green)" }} />
@@ -642,9 +925,8 @@ export default function RencanaOperasionalPanel({
                 </span>
                 <button
                   type="button"
-                  className="btn"
+                  className="btn btn-sm"
                   onClick={() => void handleCopyWhatsapp()}
-                  style={{ padding: "5px 12px", fontSize: 12 }}
                 >
                   Salin Teks
                 </button>
@@ -653,46 +935,66 @@ export default function RencanaOperasionalPanel({
                 style={{
                   background: "var(--bg-input)",
                   border: "1px solid var(--border-primary)",
-                  borderRadius: "var(--radius-sm)",
+                  borderRadius: "var(--radius-md)",
                   padding: 12,
                   fontSize: 12,
-                  lineHeight: 1.5,
+                  lineHeight: 1.55,
                   color: "var(--text-secondary)",
                   whiteSpace: "pre-wrap",
                   margin: 0,
+                  flex: 1,
                   maxHeight: 220,
                   overflowY: "auto",
+                  fontFamily: "var(--font-mono)",
                 }}
               >
                 {planData.ringkasan_whatsapp}
               </pre>
             </div>
 
-            <div className="card">
-              <div className="card-header" style={{ marginBottom: 10 }}>
-                <span className="card-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <Info size={16} style={{ color: "var(--accent-blue)" }} />
-                  Transparansi Ketidakpastian &amp; Asumsi
-                </span>
-                <span className="badge badge-info">Pada Data Simulasi</span>
+            <div className="card flex flex-col justify-between h-full">
+              <div>
+                <div className="card-header" style={{ marginBottom: 10 }}>
+                  <span className="card-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <Info size={16} style={{ color: "var(--accent-blue)" }} />
+                    Transparansi Ketidakpastian &amp; Asumsi
+                  </span>
+                  <span className="badge badge-info">Pada Data Simulasi</span>
+                </div>
+                <p style={{ fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.6, margin: "0 0 12px" }}>
+                  {planData.metode_ketidakpastian?.penjelasan_singkat || planData.metode_ketidakpastian?.penjelasan}
+                </p>
               </div>
-              <p style={{ fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.6, margin: "0 0 10px" }}>
-                {planData.metode_ketidakpastian?.penjelasan_singkat || planData.metode_ketidakpastian?.penjelasan}
-              </p>
-              <div style={{ fontSize: 12, color: "var(--text-muted)", display: "flex", flexDirection: "column", gap: 6 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <CheckCircle2 size={13} style={{ color: "var(--accent-green)" }} />
-                  Parameter armada aktif: {form.kapasitas_truk_ton} T/rit × {form.ritase_per_truk_per_hari} rit/hari ={" "}
-                  {(form.kapasitas_truk_ton * form.ritase_per_truk_per_hari).toFixed(1)} T/truk/hari (Basis DLH: 1.600–1.700 unit campuran)
+
+              <div
+                style={{
+                  fontSize: 12,
+                  color: "var(--text-secondary)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 8,
+                  padding: "12px 14px",
+                  borderRadius: "var(--radius-md)",
+                  background: "var(--bg-input)",
+                  border: "1px solid var(--border-primary)",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+                  <CheckCircle2 size={14} style={{ color: "var(--accent-green)", flexShrink: 0, marginTop: 2 }} />
+                  <span>
+                    Armada aktif: <strong>{form.kapasitas_truk_ton} T/rit × {form.ritase_per_truk_per_hari} rit/hr = {dailyEffectiveTonPerTruck.toFixed(1)} T/truk/hr</strong> (Basis DLH: 1.600–1.700 unit campuran)
+                  </span>
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <CheckCircle2 size={13} style={{ color: "var(--accent-green)" }} />
-                  SDM PJLP DLH: {Number(ringkasan?.total_pjlp_teralokasi ?? 12881).toLocaleString("id-ID")} dari 12.881 orang (95,85% SDM DLH) ·{" "}
-                  {Number(ringkasan?.total_kru_truk_hari ?? 0).toLocaleString("id-ID")} kru angkut truk-hari
+                <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+                  <CheckCircle2 size={14} style={{ color: "var(--accent-green)", flexShrink: 0, marginTop: 2 }} />
+                  <span>
+                    SDM PJLP DLH: <strong>{Number(ringkasan?.total_pjlp_teralokasi ?? 12881).toLocaleString("id-ID")}</strong> dari 12.881 orang (95,85% SDM DLH) ·{" "}
+                    {Number(ringkasan?.total_kru_truk_hari ?? 0).toLocaleString("id-ID")} kru angkut truk-hari
+                  </span>
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <CheckCircle2 size={13} style={{ color: "var(--accent-green)" }} />
-                  {planData.peringatan_data}
+                <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+                  <CheckCircle2 size={14} style={{ color: "var(--accent-green)", flexShrink: 0, marginTop: 2 }} />
+                  <span>{planData.peringatan_data}</span>
                 </div>
               </div>
             </div>

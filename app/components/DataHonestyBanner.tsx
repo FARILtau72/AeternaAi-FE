@@ -7,27 +7,25 @@ export function DataHonestyBanner() {
     <div
       role="status"
       style={{
-        background: "rgba(245, 158, 11, 0.1)",
-        border: "1px solid rgba(245, 158, 11, 0.35)",
+        background: "var(--banner-warn-bg)",
+        border: "1px solid var(--banner-warn-border)",
         borderRadius: "var(--radius-md)",
-        padding: "10px 14px",
-        marginBottom: 18,
+        padding: "12px 16px",
         display: "flex",
         alignItems: "flex-start",
         gap: 10,
         fontSize: 12.5,
-        lineHeight: 1.5,
-        color: "#fde68a",
+        lineHeight: 1.55,
       }}
     >
-      <ShieldAlert size={17} style={{ color: "#f59e0b", flexShrink: 0, marginTop: 2 }} />
+      <ShieldAlert size={17} style={{ color: "var(--accent-orange)", flexShrink: 0, marginTop: 2 }} />
       <div>
-        <strong style={{ color: "#fbbf24" }}>
+        <strong style={{ color: "var(--banner-warn-title)" }}>
           Basis referensi DLH DKI Jakarta (±8.445,6 T/hari · 1.600–1.700 truk · 12.881 PJLP) + data harian simulasi terkalibrasi.
         </strong>{" "}
-        <span style={{ color: "var(--text-secondary)" }}>
-          Distribusi timbulan wilayah, armada, dan SDM memakai data referensi DLH DKI Jakarta, sedangkan deret harian 44 kecamatan (2024–2025) adalah data simulasi terkalibrasi (bukan log timbangan aktual harian).
-          Parameter kapasitas efektif per unit truk, ritase, dan dampak keramaian dapat diubah langsung oleh operator.
+        <span style={{ color: "var(--banner-warn-text)" }}>
+          Distribusi timbulan wilayah, armada, dan SDM memakai referensi DLH DKI Jakarta, sedangkan deret harian 44 kecamatan (2024–2025) adalah data simulasi terkalibrasi (bukan log timbangan aktual harian).
+          Kapasitas efektif per truk, ritase, dan parameter keramaian dapat diubah langsung oleh operator.
         </span>
       </div>
     </div>
@@ -38,8 +36,8 @@ export function DataHonestyFooter() {
   return (
     <footer
       style={{
-        marginTop: 32,
-        padding: "14px 18px",
+        marginTop: 12,
+        padding: "16px 4px 4px",
         borderTop: "1px solid var(--border-primary)",
         display: "flex",
         flexWrap: "wrap",
@@ -53,7 +51,7 @@ export function DataHonestyFooter() {
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <Info size={14} style={{ color: "var(--accent-green)", flexShrink: 0 }} />
         <span>
-          <strong>Aeterna AI</strong>: Data simulasi terkalibrasi, bukan data operasional DLH.
+          <strong style={{ color: "var(--text-primary)" }}>Aeterna AI</strong>: Data simulasi terkalibrasi DLH, bukan log operasional harian resmi DLH.
         </span>
       </div>
       <span>

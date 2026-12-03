@@ -59,7 +59,7 @@ export default function HomeAccumulationInteractive() {
   const current = STAGES[selectedIdx];
 
   return (
-    <section aria-labelledby="accumulation-heading" style={{ marginBottom: 28 }}>
+    <section aria-labelledby="accumulation-heading">
       <div
         style={{
           display: "flex",
@@ -73,19 +73,19 @@ export default function HomeAccumulationInteractive() {
         <div>
           <h2
             id="accumulation-heading"
-            style={{ fontSize: 18, fontWeight: 700, color: "var(--text-heading)", margin: 0 }}
+            style={{ fontSize: 17.5, fontWeight: 700, color: "var(--text-heading)", margin: 0 }}
           >
             Ilustrasi Siklus Beban Harian TPS Jakarta
           </h2>
           <p style={{ fontSize: 13, color: "var(--text-secondary)", margin: "4px 0 0" }}>
-            Gambaran skematis pengaruh jendela waktu angkut dan ritase terhadap akumulasi harian (basis referensi DLH DKI 8.445,6 Ton/hari | ±3.083.435 Ton/tahun).
+            Gambaran skematis pengaruh jendela waktu angkut dan ritase terhadap akumulasi harian (basis referensi DLH DKI 8.445,6 T/hari · ±3,08 jt T/tahun).
           </p>
         </div>
 
         <div
           role="tablist"
           aria-label="Pilih tahap waktu harian"
-          style={{ display: "flex", flexWrap: "wrap", gap: 8 }}
+          className="grid grid-cols-3 gap-2 w-full sm:w-auto"
         >
           {STAGES.map((stage, idx) => {
             const active = idx === selectedIdx;
@@ -95,9 +95,8 @@ export default function HomeAccumulationInteractive() {
                 type="button"
                 role="tab"
                 aria-selected={active}
-                className={`btn ${active ? "btn-primary" : ""}`}
+                className={`btn btn-sm ${active ? "btn-primary" : ""}`}
                 onClick={() => setSelectedIdx(idx)}
-                style={{ padding: "8px 14px", fontSize: 12.5 }}
               >
                 {stage.timeLabel}
               </button>
@@ -106,21 +105,21 @@ export default function HomeAccumulationInteractive() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.4fr] gap-4 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.35fr] gap-4 items-stretch">
         {/* Panel Meter Ilustratif */}
-        <div className="card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 16 }}>
+        <div className="card flex flex-col justify-between gap-4 h-full">
           <div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-              <span style={{ fontSize: 12, fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 14 }}>
+              <span style={{ fontSize: 11.5, fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
                 Indikator Akumulasi (Ilustrasi)
               </span>
               <span className={`badge ${current.riskClass}`}>{current.riskTag}</span>
             </div>
 
-            <div style={{ fontSize: 32, fontWeight: 700, color: "var(--text-heading)", lineHeight: 1.15 }}>
+            <div className="tabular-nums" style={{ fontSize: 32, fontWeight: 700, color: "var(--text-heading)", lineHeight: 1.15 }}>
               {current.tonsLabel}
             </div>
-            <div style={{ fontSize: 12.5, color: "var(--text-muted)", marginTop: 4 }}>
+            <div style={{ fontSize: 12.5, color: "var(--text-secondary)", marginTop: 4 }}>
               {current.kicker}
             </div>
 
@@ -128,7 +127,7 @@ export default function HomeAccumulationInteractive() {
               aria-hidden="true"
               style={{
                 marginTop: 18,
-                height: 14,
+                height: 12,
                 background: "var(--bg-input)",
                 borderRadius: "var(--radius-full)",
                 border: "1px solid var(--border-primary)",
@@ -145,35 +144,40 @@ export default function HomeAccumulationInteractive() {
                       : current.pct >= 50
                       ? "var(--accent-orange)"
                       : "var(--accent-green)",
-                  transition: "width 0.3s ease",
+                  transition: "width 0.25s ease",
                 }}
               />
             </div>
 
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "var(--text-muted)", marginTop: 6 }}>
-              <span>09:00 Awal (25%)</span>
-              <span>15:00 Puncak (55%)</span>
-              <span>23:59 Penuh (95%)</span>
+              <span>09:00 (25%)</span>
+              <span>15:00 (55%)</span>
+              <span>23:59 (95%)</span>
             </div>
           </div>
 
-          <div
-            style={{
-              padding: "10px 12px",
-              borderRadius: "var(--radius-sm)",
-              background: "var(--bg-input)",
-              border: "1px solid var(--border-primary)",
-              fontSize: 12,
-              color: "var(--text-secondary)",
-              lineHeight: 1.5,
-            }}
-          >
-            {current.summary}
+          <div className="flex flex-col gap-3">
+            <div
+              style={{
+                padding: "12px 14px",
+                borderRadius: "var(--radius-md)",
+                background: "var(--bg-input)",
+                border: "1px solid var(--border-primary)",
+                fontSize: 12.5,
+                color: "var(--text-secondary)",
+                lineHeight: 1.55,
+              }}
+            >
+              {current.summary}
+            </div>
+            <Link href="/dashboard?skenario=hujan_lebat" className="btn btn-primary w-full">
+              Simulasikan Antisipasi Hujan Lebat di Dasbor
+            </Link>
           </div>
         </div>
 
-        {/* Kartu Penjelasan Operasional */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        {/* Kartu Penjelasan Operasional (3 Baris Sama Tinggi) */}
+        <div className="grid grid-cols-1 gap-3 h-full">
           {STAGES.map((stage, idx) => {
             const active = idx === selectedIdx;
             return (
@@ -185,22 +189,25 @@ export default function HomeAccumulationInteractive() {
                   textAlign: "left",
                   width: "100%",
                   background: active ? "var(--bg-card-hover)" : "var(--bg-card)",
-                  border: active ? "1px solid var(--accent-green)" : "1px solid var(--border-primary)",
-                  borderRadius: "var(--radius-md)",
-                  padding: "14px 16px",
+                  border: active ? "1.5px solid var(--accent-green)" : "1px solid var(--border-primary)",
+                  borderRadius: "var(--radius-lg)",
+                  padding: "15px 18px",
                   cursor: "pointer",
-                  transition: "border-color 0.2s ease, background 0.2s ease",
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "center",
+                  transition: "border-color 0.18s ease, background-color 0.18s ease",
                 }}
               >
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                   <span style={{ fontSize: 11.5, fontWeight: 700, color: active ? "var(--accent-green)" : "var(--text-muted)" }}>
                     {stage.kicker}
                   </span>
-                  <span style={{ fontSize: 12.5, fontWeight: 700, color: "var(--text-heading)" }}>
+                  <span className="tabular-nums" style={{ fontSize: 13, fontWeight: 700, color: "var(--text-heading)" }}>
                     {stage.tonsLabel}
                   </span>
                 </div>
-                <div style={{ fontSize: 14, fontWeight: 700, color: "var(--text-heading)", marginTop: 4 }}>
+                <div style={{ fontSize: 14.5, fontWeight: 700, color: "var(--text-heading)", marginTop: 4 }}>
                   {stage.title}
                 </div>
                 <p style={{ fontSize: 12.5, color: "var(--text-secondary)", margin: "5px 0 0", lineHeight: 1.5 }}>
@@ -209,15 +216,8 @@ export default function HomeAccumulationInteractive() {
               </button>
             );
           })}
-
-          <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 4 }}>
-            <Link href="/dashboard?skenario=hujan_lebat" className="btn btn-primary">
-              Simulasikan Antisipasi Hujan Lebat di Dasbor
-            </Link>
-          </div>
         </div>
       </div>
     </section>
   );
 }
-

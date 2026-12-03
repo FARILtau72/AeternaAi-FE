@@ -20,8 +20,7 @@ const DefaultIcon = L.icon({
 L.Marker.prototype.options.icon = DefaultIcon;
 
 const createCustomIcon = (color: string, isSelected: boolean) => {
-  const hex = color.replace("#", "");
-  const size = isSelected ? 20 : 16;
+  const size = isSelected ? 20 : 14;
   const anchor = size / 2;
   return L.divIcon({
     className: "custom-marker",
@@ -31,16 +30,9 @@ const createCustomIcon = (color: string, isSelected: boolean) => {
         width: ${size}px;
         height: ${size}px;
         border-radius: 50%;
-        border: ${isSelected ? "3px solid #ffffff" : "2px solid #e2e8f0"};
-        animation: glowPulse-${hex} 2s infinite;
+        border: ${isSelected ? "3px solid #ffffff" : "2px solid #0f172a"};
+        box-shadow: ${isSelected ? `0 0 0 4px ${color}55` : "0 1px 4px rgba(0,0,0,0.45)"};
       "></div>
-      <style>
-        @keyframes glowPulse-${hex} {
-          0% { box-shadow: 0 0 0 0 ${color}80; }
-          70% { box-shadow: 0 0 0 10px ${color}00; }
-          100% { box-shadow: 0 0 0 0 ${color}00; }
-        }
-      </style>
     `,
     iconSize: [size, size],
     iconAnchor: [anchor, anchor],
@@ -78,14 +70,15 @@ export default function MapComponent({
     return (
       <div
         style={{
-          height: "450px",
+          height: 460,
           width: "100%",
-          background: "#1e293b",
-          borderRadius: "10px",
+          background: "var(--bg-input)",
+          borderRadius: "var(--radius-md)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          color: "#94a3b8",
+          color: "var(--text-muted)",
+          fontSize: 13,
         }}
       >
         Memuat Peta...
@@ -108,20 +101,20 @@ export default function MapComponent({
     <MapContainer
       center={center}
       zoom={zoom}
-      style={{ height: "450px", width: "100%", borderRadius: "10px", zIndex: 1 }}
+      style={{ height: "460px", width: "100%", zIndex: 1 }}
     >
       <ChangeView center={center} zoom={zoom} />
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         className="map-tiles-dark"
       />
       {locations.map((loc) => {
         if (!loc.latitude || !loc.longitude) return null;
 
-        let markerColor = "#2dd4a8";
+        let markerColor = "#10b981";
         const s = (loc.status || "").toUpperCase();
-        if (s === "CRITICAL" || s === "KRITIS" || s === "DANGER") markerColor = "#fb7185";
+        if (s === "CRITICAL" || s === "KRITIS" || s === "DANGER") markerColor = "#ef4444";
         else if (s === "WARNING" || s === "WASPADA" || s === "SEDANG") markerColor = "#f59e0b";
 
         const isSelected = selectedLocation === loc.location;
@@ -136,16 +129,16 @@ export default function MapComponent({
             }}
           >
             <Popup>
-              <div style={{ color: "#0f172a", minWidth: "165px" }}>
-                <h3 style={{ margin: "0 0 4px 0", fontSize: "14px", fontWeight: "bold" }}>
+              <div style={{ color: "#0f172a", minWidth: 165 }}>
+                <h3 style={{ margin: "0 0 4px 0", fontSize: 14, fontWeight: 700 }}>
                   {loc.location}
                 </h3>
-                <p style={{ margin: "0 0 6px 0", fontSize: "12px", color: "#475569" }}>{loc.city}</p>
-                <div style={{ borderTop: "1px solid #cbd5e1", paddingTop: "6px", fontSize: "12px" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "3px" }}>
+                <p style={{ margin: "0 0 6px 0", fontSize: 12, color: "#475569" }}>{loc.city}</p>
+                <div style={{ borderTop: "1px solid #cbd5e1", paddingTop: 6, fontSize: 12 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
                     <span>Volume:</span> <strong>{loc.volume_ton} Ton</strong>
                   </div>
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "3px" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
                     <span>Armada:</span> <strong>{loc.trucks} Truk</strong>
                   </div>
                   <div style={{ display: "flex", justifyContent: "space-between" }}>

@@ -11,7 +11,7 @@ export default async function OperationsPage() {
   let news: NewsArticle[] = [];
   let isFallback = false;
 
-  const fallbackData = [
+  const fallbackData: NewsArticle[] = [
     {
       title: "DKI Uji Coba Penarikan Retribusi Sampah Pelayanan Kebersihan Harian",
       source: "Antara News (Cadangan Lokal)",
@@ -70,150 +70,95 @@ export default async function OperationsPage() {
 
   return (
     <div className="page-content">
-      <style
-        dangerouslySetInnerHTML={{
-          __html: `
-        .news-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-          gap: clamp(12px, 3vw, 24px);
-          margin-top: 16px;
-        }
-        @media (max-width: 480px) { .news-grid { grid-template-columns: 1fr; } }
-        .news-card {
-          transition: all 0.25s ease;
-          border: 1px solid var(--border-primary);
-          background: var(--bg-card);
-          border-radius: var(--radius-lg);
-          padding: clamp(14px, 3vw, 18px);
-          display: flex;
-          flex-direction: column;
-          height: 100%;
-          text-decoration: none;
-          color: inherit;
-        }
-        .news-card:hover {
-          transform: translateY(-3px);
-          border-color: rgba(45, 212, 168, 0.5);
-        }
-        .news-source {
-          display: inline-flex;
-          font-size: 10px;
-          text-transform: uppercase;
-          letter-spacing: 0.04em;
-          font-weight: 700;
-          color: var(--accent-blue);
-          background: rgba(56, 189, 248, 0.1);
-          padding: 3px 8px;
-          border-radius: 100px;
-          margin-bottom: 10px;
-          align-self: flex-start;
-        }
-        .news-title {
-          font-size: clamp(13px, 3vw, 15px);
-          font-weight: 700;
-          color: var(--text-heading);
-          margin: 0 0 8px 0;
-          line-height: 1.4;
-        }
-        .news-summary {
-          font-size: 13px;
-          color: var(--text-secondary);
-          line-height: 1.55;
-          flex-grow: 1;
-        }
-        .news-footer {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-top: 14px;
-          padding-top: 12px;
-          border-top: 1px solid var(--border-primary);
-          font-size: 11px;
-          color: var(--text-muted);
-        }
-      `,
-        }}
-      />
+      <div className="page-shell">
+        <header className="page-header-bar">
+          <div>
+            <span className="page-kicker">Pantauan Publik &amp; Kebijakan</span>
+            <h1 className="page-title">Berita &amp; Update Persampahan Jakarta</h1>
+            <p className="page-subtitle">
+              Umpan berita persampahan DKI Jakarta dari backend FastAPI dengan arsip cadangan lokal saat luring.
+            </p>
+          </div>
+          <span className="badge badge-success">
+            <Newspaper size={13} /> {news.length} Berita Tersedia
+          </span>
+        </header>
 
-      <div
-        className="page-header animate-fade-in"
-        style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", marginBottom: 14, gap: 10 }}
-      >
-        <div>
-          <h1 style={{ color: "var(--accent-green)", fontSize: "clamp(16px, 4vw, 21px)", margin: 0 }}>
-            Berita &amp; Update Persampahan Jakarta
-          </h1>
-          <p style={{ fontSize: "12.5px", color: "var(--text-muted)", margin: "4px 0 0" }}>
-            Umpan berita persampahan DKI Jakarta dari backend dengan cadangan lokal saat luring.
-          </p>
-        </div>
-        <span className="badge badge-success">
-          <Newspaper size={13} /> {news.length} Berita
-        </span>
-      </div>
+        <DataHonestyBanner />
 
-      <DataHonestyBanner />
+        {isFallback && (
+          <div
+            role="status"
+            style={{
+              background: "var(--banner-warn-bg)",
+              border: "1px solid var(--banner-warn-border)",
+              borderRadius: "var(--radius-md)",
+              padding: "12px 16px",
+              fontSize: 13,
+              color: "var(--banner-warn-title)",
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+            }}
+          >
+            <AlertTriangle size={16} style={{ flexShrink: 0 }} />
+            <span>
+              <strong>Mode Fallback Lokal:</strong> API berita backend tidak dapat diakses, menampilkan arsip cadangan.
+            </span>
+          </div>
+        )}
 
-      {isFallback && (
-        <div
-          style={{
-            background: "rgba(245, 158, 11, 0.1)",
-            border: "1px solid rgba(245, 158, 11, 0.3)",
-            borderRadius: "var(--radius-md)",
-            padding: "12px 16px",
-            marginBottom: 18,
-            fontSize: 13,
-            color: "#f59e0b",
-            display: "flex",
-            alignItems: "center",
-            gap: 8,
-          }}
-        >
-          <AlertTriangle size={16} />
-          <strong>Mode Fallback Lokal:</strong> API berita backend tidak dapat diakses, menampilkan arsip cadangan.
-        </div>
-      )}
-
-      <div className="news-grid">
-        {news.map((item, i) => {
-          const dateStr = item.date_fetched || item.date || item.published_at;
-          let displayDate = dateStr;
-          if (dateStr) {
-            try {
-              const d = new Date(dateStr);
-              if (!isNaN(d.getTime())) {
-                displayDate = d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+        <section aria-label="Daftar berita persampahan" className="news-grid">
+          {news.map((item, i) => {
+            const dateStr = item.date_fetched || item.date || item.published_at;
+            let displayDate = dateStr;
+            if (dateStr) {
+              try {
+                const d = new Date(dateStr);
+                if (!isNaN(d.getTime())) {
+                  displayDate = d.toLocaleDateString("id-ID", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  });
+                }
+              } catch {
+                // keep original string
               }
-            } catch {
-              // keep original date string
             }
-          }
 
-          return (
-            <a
-              key={i}
-              href={item.url || "#"}
-              target={item.url?.startsWith("http") ? "_blank" : undefined}
-              rel={item.url?.startsWith("http") ? "noopener noreferrer" : undefined}
-              className="news-card"
-            >
-              <div className="news-source">{item.source || "Berita Update"}</div>
-              <h3 className="news-title">{item.title || "Tanpa Judul"}</h3>
-              <div className="news-summary">{item.summary || item.description || "Tidak ada ringkasan."}</div>
-              <div className="news-footer">
-                <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
-                  <Calendar size={12} />
-                  {displayDate || "Terbaru"}
+            const isExternal = Boolean(item.url?.startsWith("http"));
+
+            return (
+              <a
+                key={i}
+                href={item.url || "/dashboard"}
+                target={isExternal ? "_blank" : undefined}
+                rel={isExternal ? "noopener noreferrer" : undefined}
+                className="news-card"
+              >
+                <div className="news-source">{item.source || "Berita Update"}</div>
+                <h2 className="news-title">{item.title || "Tanpa Judul"}</h2>
+                <p className="news-summary" style={{ margin: 0 }}>
+                  {item.summary || item.description || "Tidak ada ringkasan."}
+                </p>
+                <div className="news-footer">
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                    <Calendar size={12} />
+                    {displayDate || "Terbaru"}
+                  </span>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "var(--accent-green)", fontWeight: 600 }}>
+                    {isExternal ? "Buka Sumber" : "Buka Dasbor"}
+                    <ArrowUpRight size={14} />
+                  </span>
                 </div>
-                <ArrowUpRight size={14} style={{ color: "var(--accent-green)" }} />
-              </div>
-            </a>
-          );
-        })}
-      </div>
+              </a>
+            );
+          })}
+        </section>
 
-      <DataHonestyFooter />
+        <DataHonestyFooter />
+      </div>
     </div>
   );
 }

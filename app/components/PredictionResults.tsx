@@ -33,10 +33,13 @@ function CustomBarTooltip({
         borderRadius: "var(--radius-md)",
         padding: "10px 14px",
         fontSize: 12,
+        boxShadow: "var(--shadow-elevated)",
       }}
     >
       <div style={{ color: "var(--text-secondary)", marginBottom: 4 }}>{label}</div>
-      <div style={{ color: "var(--text-heading)", fontWeight: 600 }}>{payload[0].value} ton</div>
+      <div className="tabular-nums" style={{ color: "var(--text-heading)", fontWeight: 700 }}>
+        {payload[0].value} ton
+      </div>
     </div>
   );
 }
@@ -56,20 +59,18 @@ interface PredictionResultsProps {
 function EmptyState() {
   return (
     <div
+      className="card"
       style={{
-        marginTop: 24,
         textAlign: "center",
-        padding: "48px 20px",
-        background: "var(--bg-card)",
-        borderRadius: "var(--radius-lg)",
-        border: "1px dashed var(--border-primary)",
+        padding: "44px 20px",
+        borderStyle: "dashed",
       }}
     >
-      <Activity size={44} style={{ color: "var(--text-muted)", margin: "0 auto 14px" }} />
-      <h3 style={{ fontSize: 17, fontWeight: 600, color: "var(--text-primary)", marginBottom: 6 }}>
+      <Activity size={40} style={{ color: "var(--text-muted)", margin: "0 auto 12px" }} />
+      <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--text-heading)", margin: "0 0 6px" }}>
         Belum Ada Data Simulasi Kecamatan
       </h3>
-      <p style={{ color: "var(--text-secondary)", fontSize: 13.5 }}>
+      <p style={{ color: "var(--text-secondary)", fontSize: 13, margin: 0 }}>
         Atur parameter di atas lalu klik &quot;Jalankan Prediksi AI&quot; untuk melihat estimasi komposisi &amp; logistik pada data simulasi.
       </p>
     </div>
@@ -95,32 +96,21 @@ export default function PredictionResults({
   const confidencePct = Math.round((predictionData?.confidence_score ?? 0.9) * 100);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr_1fr] gap-4 mt-6">
+    <section aria-label="Hasil estimasi komposisi dan logistik" className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr_1fr] gap-4 items-stretch">
       {/* Komposisi Fraksi Sampah */}
-      <div className="card animate-fade-in-delay-1">
+      <div className="card flex flex-col justify-between h-full">
         <div className="card-header">
-          <span className="card-title">Estimasi Komposisi Sampah (Asumsi Baku)</span>
-          <div
-            style={{
-              fontSize: 11,
-              fontWeight: 600,
-              color: "var(--text-heading)",
-              background: "var(--bg-input)",
-              padding: "4px 8px",
-              borderRadius: "var(--radius-sm)",
-            }}
-          >
-            TOTAL: {totalVolume.toFixed(2)} TON
-          </div>
+          <h3 className="card-title">Komposisi Sampah (Asumsi Baku)</h3>
+          <span className="badge badge-neutral tabular-nums">TOTAL: {totalVolume.toFixed(1)} TON</span>
         </div>
-        <div style={{ width: "100%", height: 200 }}>
+        <div style={{ width: "100%", height: 220 }}>
           {wasteBreakdown.length > 0 ? (
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={wasteBreakdown} barSize={40}>
+              <BarChart data={wasteBreakdown} barSize={36} margin={{ top: 6, right: 8, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#5a6f85" }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#5a6f85" }} />
-                <Tooltip content={<CustomBarTooltip />} cursor={{ fill: "rgba(255,255,255,0.03)" }} />
+                <XAxis dataKey="name" axisLine={false} tickLine={false} />
+                <YAxis axisLine={false} tickLine={false} width={44} />
+                <Tooltip content={<CustomBarTooltip />} cursor={{ fill: "var(--table-row-hover)" }} />
                 <Bar dataKey="value" radius={[6, 6, 0, 0]}>
                   {wasteBreakdown.map((entry, index) => (
                     <Cell key={index} fill={entry.color} />
@@ -129,7 +119,7 @@ export default function PredictionResults({
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <div style={{ display: "flex", height: "100%", alignItems: "center", justifyContent: "center", color: "var(--text-muted)" }}>
+            <div style={{ display: "flex", height: "100%", alignItems: "center", justifyContent: "center", color: "var(--text-muted)", fontSize: 13 }}>
               Data komposisi belum tersedia
             </div>
           )}
@@ -137,22 +127,22 @@ export default function PredictionResults({
       </div>
 
       {/* Status Risiko & Keyakinan Simulasi */}
-      <div className="card animate-fade-in-delay-2">
+      <div className="card flex flex-col justify-between h-full">
         <div className="card-header">
-          <span className="card-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            Status Risiko &amp; Skor Simulasi
+          <h3 className="card-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            Status Risiko &amp; Skor
             <Activity size={16} style={{ color: riskColor }} />
-          </span>
+          </h3>
         </div>
-        <div style={{ position: "relative", width: "100%", height: 160, display: "flex", justifyContent: "center" }}>
-          <ResponsiveContainer width={160} height={160}>
+        <div style={{ position: "relative", width: "100%", height: 170, display: "flex", justifyContent: "center", alignItems: "center" }}>
+          <ResponsiveContainer width={170} height={170}>
             <PieChart>
               <Pie
                 data={riskDonutData}
                 cx="50%"
                 cy="50%"
-                innerRadius={50}
-                outerRadius={68}
+                innerRadius={52}
+                outerRadius={70}
                 startAngle={90}
                 endAngle={-270}
                 dataKey="value"
@@ -165,45 +155,44 @@ export default function PredictionResults({
             </PieChart>
           </ResponsiveContainer>
           <div className="donut-center">
-            <div className="label" style={{ fontSize: 15, color: riskColor }}>{riskStatusText}</div>
-            <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{confidencePct}% (simulasi)</div>
+            <div className="label" style={{ color: riskColor }}>{riskStatusText}</div>
+            <div className="tabular-nums" style={{ fontSize: 11, color: "var(--text-muted)" }}>{confidencePct}% (simulasi)</div>
           </div>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8 }}>
-          <div
-            style={{
-              background: isWarning
-                ? "var(--accent-orange-dim)"
+        <div
+          style={{
+            background: isWarning
+              ? "var(--banner-warn-bg)"
+              : isCritical
+              ? "var(--banner-danger-bg)"
+              : "var(--accent-green-dim)",
+            border: `1px solid ${
+              isWarning
+                ? "var(--banner-warn-border)"
                 : isCritical
-                ? "var(--accent-red-dim)"
-                : "rgba(45,212,168,0.1)",
-              border: isWarning
-                ? "1px solid rgba(245,158,11,0.2)"
-                : isCritical
-                ? "1px solid rgba(239,68,68,0.2)"
-                : "1px solid rgba(45,212,168,0.2)",
-              borderRadius: "var(--radius-md)",
-              padding: "8px 12px",
-              fontSize: 12,
-              color: riskColor,
-            }}
-          >
-            {predictionData?.message || `Status Risiko: ${riskStatusText}`}
-          </div>
+                ? "var(--banner-danger-border)"
+                : "var(--border-light)"
+            }`,
+            borderRadius: "var(--radius-md)",
+            padding: "9px 12px",
+            fontSize: 12,
+            color: riskColor,
+            lineHeight: 1.45,
+          }}
+        >
+          {predictionData?.message || `Status Risiko: ${riskStatusText}`}
         </div>
       </div>
 
-      {/* Logistik & Armada */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-        <div className="card animate-fade-in-delay-3" style={{ padding: "16px 20px" }}>
-          <div className="card-title" style={{ marginBottom: 12 }}>Kru &amp; Durasi Operasi</div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      {/* Logistik & Armada (2 Kartu Sejajar Penuh) */}
+      <div className="flex flex-col gap-4 h-full">
+        <div className="card flex-1 flex flex-col justify-between">
+          <h3 className="card-title" style={{ marginBottom: 12 }}>Kru &amp; Durasi Operasi</h3>
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
-                <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
-                  ESTIMASI KRU LAPANGAN
-                </div>
-                <div style={{ fontSize: 28, fontWeight: 700, color: "var(--text-heading)" }}>
+                <div className="form-label" style={{ marginBottom: 2 }}>Estimasi Kru Lapangan</div>
+                <div className="tabular-nums" style={{ fontSize: 24, fontWeight: 700, color: "var(--text-heading)" }}>
                   {isLoading ? "-" : `${staffCount} org`}
                 </div>
               </div>
@@ -212,12 +201,10 @@ export default function PredictionResults({
             <div style={{ height: 1, background: "var(--border-primary)" }} />
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
-                <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
-                  ESTIMASI DURASI ANGKUT
-                </div>
-                <div style={{ fontSize: 28, fontWeight: 700, color: "var(--text-heading)" }}>
+                <div className="form-label" style={{ marginBottom: 2 }}>Estimasi Durasi Angkut</div>
+                <div className="tabular-nums" style={{ fontSize: 24, fontWeight: 700, color: "var(--text-heading)" }}>
                   {isLoading ? "-" : manHours}{" "}
-                  <span style={{ fontSize: 14, fontWeight: 400, color: "var(--text-secondary)" }}>jam</span>
+                  <span style={{ fontSize: 13.5, fontWeight: 500, color: "var(--text-secondary)" }}>jam</span>
                 </div>
               </div>
               <Clock size={20} style={{ color: "var(--accent-blue)" }} />
@@ -225,22 +212,24 @@ export default function PredictionResults({
           </div>
         </div>
 
-        <div className="card animate-fade-in-delay-4" style={{ padding: "16px 20px", flex: 1 }}>
-          <div className="card-title" style={{ marginBottom: 12 }}>Rekomendasi Armada (Endpoint Legacy)</div>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 12 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <Truck size={15} style={{ color: "var(--text-muted)" }} />
-              <div>
-                <div style={{ fontWeight: 600, color: "var(--text-primary)" }}>{recommendedTrucks} Truk-Hari</div>
-                <div style={{ color: "var(--text-muted)", fontSize: 11 }}>
-                  Untuk {totalVolume.toFixed(1)} ton (basis armada campuran 6T × 1 rit; pakai tab Rencana Operasional untuk simulasi P90)
-                </div>
+        <div className="card flex flex-col justify-between">
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 8 }}>
+            <h3 className="card-title">Rekomendasi Armada</h3>
+            <span className="badge badge-info">Basis 6T × 1 Rit</span>
+          </div>
+          <div style={{ display: "flex", alignItems: "flex-start", gap: 10, fontSize: 12.5 }}>
+            <Truck size={18} style={{ color: "var(--accent-green)", flexShrink: 0, marginTop: 2 }} />
+            <div>
+              <div className="tabular-nums" style={{ fontWeight: 700, color: "var(--text-heading)", fontSize: 15 }}>
+                {recommendedTrucks} Truk-Hari
+              </div>
+              <div style={{ color: "var(--text-muted)", fontSize: 11.5, marginTop: 2, lineHeight: 1.45 }}>
+                Untuk {totalVolume.toFixed(1)} ton (pakai tab Rencana Operasional untuk batas atas P90 &amp; relokasi).
               </div>
             </div>
-            <span style={{ fontSize: 11, fontWeight: 600, color: "var(--accent-coral)" }}>Siap Kirim</span>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

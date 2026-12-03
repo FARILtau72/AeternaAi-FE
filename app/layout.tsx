@@ -12,9 +12,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Aeterna AI - Solusi Cerdas Mencegah Penumpukan Sampah di TPS",
+  title: "Aeterna AI | Perencanaan Armada & Prediksi Sampah 44 Kecamatan DKI Jakarta",
   description:
-    "Waste management intelligence system for monitoring, analysis, operations, and risk assessment.",
+    "Sistem pendukung keputusan operasional penjadwalan armada, SDM PJLP, dan prediksi timbulan sampah 44 kecamatan DKI Jakarta berbasis Simulation-Calibrated Digital Twin.",
 };
 
 export default function RootLayout({
@@ -23,19 +23,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${inter.variable}`}>
+    <html lang="id" className={inter.variable} suppressHydrationWarning>
       <head>
-        {/* Preconnect to speed up external resource resolution */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://tile.openstreetmap.org" />
         <link rel="dns-prefetch" href="https://unpkg.com" />
       </head>
-      <body className="m-0 flex flex-col md:flex-row min-h-screen bg-[var(--bg-primary)] font-sans">
+      <body className="m-0 flex flex-col md:flex-row min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] font-sans">
         <Sidebar />
-        <div className="flex-1 flex flex-col min-h-screen overflow-hidden">
+        <main className="flex-1 flex flex-col min-h-screen min-w-0">
           {children}
-        </div>
+        </main>
         <Toaster richColors position="top-right" />
       </body>
     </html>

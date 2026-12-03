@@ -31,13 +31,12 @@ export default function HomeLiveStatus() {
       <div
         role="status"
         style={{
-          marginTop: 14,
           padding: "10px 12px",
           borderRadius: "var(--radius-sm)",
-          background: "var(--accent-red-dim)",
-          border: "1px solid rgba(239, 68, 68, 0.35)",
+          background: "var(--banner-danger-bg)",
+          border: "1px solid var(--banner-danger-border)",
           fontSize: 12,
-          color: "#fca5a5",
+          color: "var(--banner-danger-text)",
           display: "flex",
           alignItems: "center",
           gap: 8,
@@ -54,10 +53,9 @@ export default function HomeLiveStatus() {
       <div
         role="status"
         style={{
-          marginTop: 14,
           padding: "10px 12px",
           borderRadius: "var(--radius-sm)",
-          background: "rgba(15, 23, 42, 0.65)",
+          background: "var(--bg-input)",
           border: "1px solid var(--border-primary)",
           fontSize: 12,
           color: "var(--text-secondary)",
@@ -71,7 +69,6 @@ export default function HomeLiveStatus() {
   return (
     <div
       style={{
-        marginTop: 14,
         paddingTop: 12,
         borderTop: "1px solid var(--border-primary)",
         display: "flex",
@@ -93,4 +90,3 @@ export default function HomeLiveStatus() {
     </div>
   );
 }
-

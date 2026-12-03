@@ -3,7 +3,7 @@
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
-import { ClipboardList, SlidersHorizontal } from "lucide-react";
+import { ClipboardList, Download, SlidersHorizontal } from "lucide-react";
 import { useDashboard } from "@/app/hooks/useDashboard";
 import { ALLOWED_KECAMATAN_NAMES } from "@/app/lib/kecamatan-registry";
 import DashboardTopBar from "@/app/components/DashboardTopBar";
@@ -14,7 +14,7 @@ import { DataHonestyBanner, DataHonestyFooter } from "@/app/components/DataHones
 const MapSkeleton = () => (
   <div
     style={{
-      height: 340,
+      height: 390,
       borderRadius: "var(--radius-lg)",
       background: "var(--bg-card)",
       border: "1px solid var(--border-primary)",
@@ -25,7 +25,7 @@ const MapSkeleton = () => (
       fontSize: 13,
     }}
   >
-    Memuat Peta DKI Jakarta...
+    Memuat Peta 44 Kecamatan DKI Jakarta...
   </div>
 );
 
@@ -36,7 +36,6 @@ const ResultsSkeleton = () => (
       borderRadius: "var(--radius-lg)",
       background: "var(--bg-card)",
       border: "1px solid var(--border-primary)",
-      marginBottom: 24,
     }}
   />
 );
@@ -54,7 +53,7 @@ const DecisionSupportPanel = dynamic(() => import("@/app/components/DecisionSupp
   loading: () => <ResultsSkeleton />,
 });
 
-function smoothScrollTo(targetId: string, duration = 700) {
+function smoothScrollTo(targetId: string, duration = 600) {
   const target = document.getElementById(targetId);
   if (!target) return;
   const start = window.scrollY;
@@ -91,10 +90,10 @@ function DashboardWorkspace() {
 
   return (
     <div className="page-content">
-      <DashboardTopBar />
-      <DataHonestyBanner />
+      <div className="page-shell">
+        <DashboardTopBar />
+        <DataHonestyBanner />
 
-      <div style={{ marginBottom: 20, minHeight: 340 }}>
         <InteractiveMap
           selectedLocation={dashboard.location}
           onSelectLocation={(name) => {
@@ -102,103 +101,106 @@ function DashboardWorkspace() {
             smoothScrollTo("dashboard-workspace");
           }}
         />
-      </div>
 
-      <div
-        id="dashboard-workspace"
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: 10,
-          marginBottom: 18,
-          borderBottom: "1px solid var(--border-primary)",
-          paddingBottom: 12,
-        }}
-      >
-        <button
-          type="button"
-          className={`btn ${activeTab === "plan" ? "btn-primary" : ""}`}
-          onClick={() => setActiveTab("plan")}
+        <div
+          id="dashboard-workspace"
+          role="tablist"
+          aria-label="Mode ruang kerja dasbor"
+          className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+          style={{
+            paddingBottom: 14,
+            borderBottom: "1px solid var(--border-primary)",
+          }}
         >
-          <ClipboardList size={15} />
-          Rencana Operasional (44 Kecamatan)
-        </button>
-        <button
-          type="button"
-          className={`btn ${activeTab === "predict" ? "btn-primary" : ""}`}
-          onClick={() => setActiveTab("predict")}
-        >
-          <SlidersHorizontal size={15} />
-          Simulasi Detail Kecamatan &amp; Ekspor Excel
-        </button>
-      </div>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "plan"}
+            className={`btn w-full ${activeTab === "plan" ? "btn-primary" : ""}`}
+            onClick={() => setActiveTab("plan")}
+          >
+            <ClipboardList size={15} />
+            Rencana Operasional (44 Kecamatan)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "predict"}
+            className={`btn w-full ${activeTab === "predict" ? "btn-primary" : ""}`}
+            onClick={() => setActiveTab("predict")}
+          >
+            <SlidersHorizontal size={15} />
+            Simulasi Detail Kecamatan &amp; Ekspor Excel
+          </button>
+        </div>
 
-      {activeTab === "plan" ? (
-        <RencanaOperasionalPanel
-          key={`${initialScenario}-${validKec || "all"}`}
-          selectedLocation={dashboard.location}
-          initialScenario={initialScenario}
-          initialKecamatan={validKec || "all"}
-        />
-      ) : (
-        <>
-          <PredictionPanel
-            areas={dashboard.areas}
-            location={dashboard.location}
-            setLocation={dashboard.setLocation}
-            startDate={dashboard.startDate}
-            setStartDate={dashboard.setStartDate}
-            modelType={dashboard.modelType}
-            setModelType={dashboard.setModelType}
-            granularity={dashboard.granularity}
-            setGranularity={dashboard.setGranularity}
-            forecastDays={dashboard.forecastDays}
-            setForecastDays={dashboard.setForecastDays}
-            rainfallMm={dashboard.rainfallMm}
-            setRainfallMm={dashboard.setRainfallMm}
-            eventScale={dashboard.eventScale}
-            setEventScale={dashboard.setEventScale}
-            isLoading={dashboard.isLoading}
-            error={dashboard.error}
-            onPredict={dashboard.handlePredict}
+        {activeTab === "plan" ? (
+          <RencanaOperasionalPanel
+            key={`${initialScenario}-${validKec || "all"}`}
+            selectedLocation={dashboard.location}
+            initialScenario={initialScenario}
+            initialKecamatan={validKec || "all"}
           />
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+            <PredictionPanel
+              areas={dashboard.areas}
+              location={dashboard.location}
+              setLocation={dashboard.setLocation}
+              startDate={dashboard.startDate}
+              setStartDate={dashboard.setStartDate}
+              modelType={dashboard.modelType}
+              setModelType={dashboard.setModelType}
+              granularity={dashboard.granularity}
+              setGranularity={dashboard.setGranularity}
+              forecastDays={dashboard.forecastDays}
+              setForecastDays={dashboard.setForecastDays}
+              rainfallMm={dashboard.rainfallMm}
+              setRainfallMm={dashboard.setRainfallMm}
+              eventScale={dashboard.eventScale}
+              setEventScale={dashboard.setEventScale}
+              isLoading={dashboard.isLoading}
+              error={dashboard.error}
+              onPredict={dashboard.handlePredict}
+            />
 
-          <PredictionResults
-            wasteBreakdown={dashboard.wasteBreakdown}
-            riskDonutData={dashboard.riskDonutData}
-            riskStatusText={dashboard.riskStatusText}
-            predictionData={dashboard.predictionData}
-            totalVolume={dashboard.totalVolume}
-            staffCount={dashboard.staffCount}
-            manHours={dashboard.manHours}
-            recommendedTrucks={dashboard.recommendedTrucks}
-            isLoading={dashboard.isLoading}
-          />
+            <PredictionResults
+              wasteBreakdown={dashboard.wasteBreakdown}
+              riskDonutData={dashboard.riskDonutData}
+              riskStatusText={dashboard.riskStatusText}
+              predictionData={dashboard.predictionData}
+              totalVolume={dashboard.totalVolume}
+              staffCount={dashboard.staffCount}
+              manHours={dashboard.manHours}
+              recommendedTrucks={dashboard.recommendedTrucks}
+              isLoading={dashboard.isLoading}
+            />
 
-          <DecisionSupportPanel dashboard={dashboard} />
+            <DecisionSupportPanel dashboard={dashboard} />
 
-          <div style={{ marginTop: 24, display: "flex", justifyContent: "flex-start" }}>
-            <button
-              className="btn"
-              style={{ padding: "10px 24px" }}
-              onClick={dashboard.generateNewReport}
-            >
-              Ekspor Laporan Excel (.xlsx)
-            </button>
+            <div style={{ display: "flex", justifyContent: "flex-end" }}>
+              <button
+                type="button"
+                className="btn"
+                onClick={dashboard.generateNewReport}
+              >
+                <Download size={15} />
+                Ekspor Laporan Excel (.xlsx)
+              </button>
+            </div>
           </div>
-        </>
-      )}
+        )}
 
-      <DataHonestyFooter />
+        <DataHonestyFooter />
+      </div>
     </div>
   );
 }
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<div className="page-content">Memuat ruang kerja operasional...</div>}>
+    <Suspense fallback={<div className="page-content"><div className="page-shell">Memuat ruang kerja operasional...</div></div>}>
       <DashboardWorkspace />
     </Suspense>
   );
 }
-

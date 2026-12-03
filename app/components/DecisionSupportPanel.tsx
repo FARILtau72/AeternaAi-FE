@@ -75,7 +75,7 @@ export default function DecisionSupportPanel({ dashboard }: { dashboard: Decisio
 
       if (r.risk_status === "CRITICAL" || r.risk_status === "HIGH" || vol > avgVolume * 1.05) {
         status = "DARURAT";
-        color = "var(--accent-red)";
+        color = "var(--accent-coral)";
         bg = "var(--accent-red-dim)";
       } else if (r.risk_status === "WARNING" || vol > avgVolume * 0.95) {
         status = "SEDANG";
@@ -179,130 +179,184 @@ export default function DecisionSupportPanel({ dashboard }: { dashboard: Decisio
 
   if (!predictionData?.data) {
     return (
-      <div className="card" style={{ padding: "30px 20px", textAlign: "center", color: "var(--text-muted)", marginTop: 24 }}>
+      <div className="card" style={{ padding: "28px 20px", textAlign: "center", color: "var(--text-muted)", fontSize: 13 }}>
         Belum ada data prediksi. Silakan jalankan model AI terlebih dahulu.
       </div>
     );
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 24, marginTop: 24 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: -8 }}>
-        <Activity size={24} style={{ color: "var(--accent-blue)" }} />
-        <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, color: "var(--text-primary)" }}>
+    <section aria-label="Ringkasan keputusan kecamatan" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <Activity size={20} style={{ color: "var(--accent-blue)" }} />
+        <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: "var(--text-heading)" }}>
           Ringkasan Keputusan Kecamatan
         </h2>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16 }}>
+      {/* 3 Kartu KPI Simetris */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
         <div className="stat-card">
           <div className="stat-label">Total Volume Prediksi (Simulasi)</div>
-          <div className="stat-value" style={{ fontSize: "clamp(24px, 5vw, 32px)", color: "var(--text-primary)" }}>
-            {totalVolume.toFixed(1)} <span style={{ fontSize: 16, color: "var(--text-muted)" }}>TON</span>
+          <div className="stat-value">
+            {totalVolume.toFixed(1)} <span className="unit">TON</span>
           </div>
-          <div className="stat-trend" style={{ color: "var(--accent-green)" }}>
+          <div className="stat-trend positive">
             <CheckCircle size={14} /> Berhasil dihitung ({results.length} hari)
           </div>
         </div>
 
         <div className="stat-card">
           <div className="stat-label">Estimasi Biaya Operasional (Asumsi)</div>
-          <div className="stat-value" style={{ fontSize: "clamp(20px, 4vw, 26px)" }}>{formatIDR(costAnalysis.totalCost)}</div>
-          <div className="stat-trend" style={{ color: "var(--text-secondary)" }}>
+          <div className="stat-value" style={{ fontSize: "clamp(19px, 2.2vw, 24px)" }}>
+            {formatIDR(costAnalysis.totalCost)}
+          </div>
+          <div className="stat-trend">
             Asumsi Rp25rb/jam &amp; Rp800rb/truk/hari (belum divalidasi)
           </div>
         </div>
 
-        <div className="stat-card" style={{ border: "1px solid rgba(45, 212, 168, 0.3)" }}>
+        <div className="stat-card" style={{ borderColor: "var(--accent-green)" }}>
           <div className="stat-label">Efisiensi Proaktif vs Reaktif (Simulasi)</div>
-          <div className="stat-value" style={{ fontSize: "clamp(24px, 5vw, 32px)", color: "var(--accent-green)" }}>
+          <div className="stat-value" style={{ color: "var(--accent-green)" }}>
             {costAnalysis.savingsPercent.toFixed(1)}%
           </div>
-          <div className="stat-trend" style={{ color: "var(--accent-green)", fontWeight: 600 }}>
-            <TrendingDown size={14} /> Estimasi hemat {formatIDR(costAnalysis.savings)} (berbasis asumsi)
+          <div className="stat-trend positive">
+            <TrendingDown size={14} /> Estimasi hemat {formatIDR(costAnalysis.savings)} (asumsi)
           </div>
         </div>
       </div>
 
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "stretch" }}>
-        <div className="card" style={{ padding: "16px 20px", flex: 2, minWidth: 300 }}>
-          <div className="card-title" style={{ marginBottom: 16, display: "flex", alignItems: "center", gap: 8 }}>
-            <Calendar size={18} style={{ color: "var(--accent-green)" }} />
-            Peta Beban Kerja Harian
+      {/* 2 Kolom Sejajar: Heatmap Harian + Komposisi & Aksi */}
+      <div className="grid grid-cols-1 xl:grid-cols-[1.45fr_1fr] gap-4 items-stretch">
+        <div className="card flex flex-col justify-between h-full">
+          <div className="card-header">
+            <h3 className="card-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <Calendar size={17} style={{ color: "var(--accent-green)" }} />
+              Peta Beban Kerja Harian
+            </h3>
+            <span className="badge badge-neutral">{scheduleHeatmap.length} Hari</span>
           </div>
-          <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 8 }} className="no-scrollbar">
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: `repeat(${Math.min(7, Math.max(1, scheduleHeatmap.length))}, minmax(92px, 1fr))`,
+              gap: 8,
+              overflowX: "auto",
+              paddingBottom: 6,
+            }}
+          >
             {scheduleHeatmap.map((dayData, i) => (
               <div
                 key={i}
                 style={{
-                  flex: 1,
-                  minWidth: 80,
                   background: "var(--bg-input)",
                   borderRadius: "var(--radius-md)",
                   overflow: "hidden",
                   border: "1px solid var(--border-primary)",
                   display: "flex",
                   flexDirection: "column",
+                  justifyContent: "space-between",
                 }}
               >
-                <div style={{ background: dayData.bg, color: dayData.color, fontSize: 11, fontWeight: 700, textAlign: "center", padding: "6px 0", textTransform: "uppercase" }}>
+                <div
+                  style={{
+                    background: dayData.bg,
+                    color: dayData.color,
+                    fontSize: 11,
+                    fontWeight: 700,
+                    textAlign: "center",
+                    padding: "6px 4px",
+                    textTransform: "uppercase",
+                  }}
+                >
                   {dayData.day}
                 </div>
-                <div style={{ padding: "10px 0", textAlign: "center", display: "flex", flexDirection: "column", gap: 4 }}>
-                  <div style={{ fontSize: 16, fontWeight: 700, color: "var(--text-heading)" }}>{dayData.volume}</div>
-                  <div style={{ fontSize: 10, color: "var(--text-muted)" }}>TON</div>
+                <div style={{ padding: "12px 6px", textAlign: "center" }}>
+                  <div className="tabular-nums" style={{ fontSize: 16, fontWeight: 700, color: "var(--text-heading)" }}>
+                    {dayData.volume}
+                  </div>
+                  <div style={{ fontSize: 10, color: "var(--text-muted)", marginTop: 2 }}>TON</div>
                 </div>
-                <div style={{ background: "rgba(0,0,0,0.15)", padding: "6px 0", textAlign: "center", fontSize: 11, color: "var(--text-secondary)", display: "flex", alignItems: "center", justifyContent: "center", gap: 4 }}>
+                <div
+                  className="tabular-nums"
+                  style={{
+                    background: "var(--surface-subtle)",
+                    padding: "6px 4px",
+                    textAlign: "center",
+                    fontSize: 11.5,
+                    color: "var(--text-secondary)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 4,
+                  }}
+                >
                   <Truck size={12} /> {dayData.trucks}
                 </div>
-                <div style={{ padding: "6px 0", textAlign: "center", fontSize: 9, fontWeight: 700, display: "flex", flexDirection: "column", gap: 2, color: dayData.color, borderTop: "1px solid rgba(255,255,255,0.03)" }}>
-                  <span>S1: 04:00-10:00</span>
-                  <span>S2: 10:00-16:00</span>
-                  {dayData.shifts === 3 && <span>S3: 19:00-01:00</span>}
+                <div
+                  style={{
+                    padding: "6px 4px",
+                    textAlign: "center",
+                    fontSize: 9.5,
+                    fontWeight: 700,
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 2,
+                    color: dayData.color,
+                    borderTop: "1px solid var(--border-primary)",
+                  }}
+                >
+                  <span>S1: 04–10</span>
+                  <span>S2: 10–16</span>
+                  <span>{dayData.shifts === 3 ? "S3: 19–01" : "Standar"}</span>
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 16, flex: 1, minWidth: 300 }}>
-          <div className="card" style={{ padding: "16px 20px" }}>
-            <div className="card-title" style={{ marginBottom: 12 }}>Komposisi Armada Campuran (Ilustrasi 60/40)</div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 12 }}>
-              <div style={{ background: "var(--bg-input)", padding: 12, borderRadius: "var(--radius-sm)", display: "flex", alignItems: "center", gap: 12 }}>
-                <div style={{ padding: 10, background: "rgba(56, 189, 248, 0.15)", borderRadius: "var(--radius-sm)", color: "var(--accent-blue)" }}>
-                  <Truck size={24} />
-                </div>
-                <div>
-                  <div style={{ fontSize: 20, fontWeight: 700, color: "var(--text-heading)" }}>{truckBreakdown.big} Unit</div>
-                  <div style={{ fontSize: 11, color: "var(--text-secondary)" }}>Besar/Sedang (Dump Truck &amp; Compactor)</div>
-                </div>
-              </div>
-              <div style={{ background: "var(--bg-input)", padding: 12, borderRadius: "var(--radius-sm)", display: "flex", alignItems: "center", gap: 12 }}>
-                <div style={{ padding: 10, background: "rgba(245, 158, 11, 0.15)", borderRadius: "var(--radius-sm)", color: "var(--accent-orange)" }}>
+        <div className="flex flex-col gap-4 h-full">
+          <div className="card">
+            <h3 className="card-title" style={{ marginBottom: 12 }}>Komposisi Armada Campuran (Ilustrasi 60/40)</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div style={{ background: "var(--bg-input)", border: "1px solid var(--border-primary)", padding: 12, borderRadius: "var(--radius-md)", display: "flex", alignItems: "center", gap: 12 }}>
+                <div style={{ padding: 10, background: "var(--accent-blue-dim)", borderRadius: "var(--radius-sm)", color: "var(--accent-blue)", flexShrink: 0 }}>
                   <Truck size={20} />
                 </div>
                 <div>
-                  <div style={{ fontSize: 20, fontWeight: 700, color: "var(--text-heading)" }}>{truckBreakdown.small} Unit</div>
-                  <div style={{ fontSize: 11, color: "var(--text-secondary)" }}>Sedang/Kecil (Arm Roll &amp; Penunjang)</div>
+                  <div className="tabular-nums" style={{ fontSize: 18, fontWeight: 700, color: "var(--text-heading)" }}>{truckBreakdown.big} Unit</div>
+                  <div style={{ fontSize: 11, color: "var(--text-secondary)", lineHeight: 1.35 }}>Dump Truck &amp; Compactor</div>
+                </div>
+              </div>
+              <div style={{ background: "var(--bg-input)", border: "1px solid var(--border-primary)", padding: 12, borderRadius: "var(--radius-md)", display: "flex", alignItems: "center", gap: 12 }}>
+                <div style={{ padding: 10, background: "var(--accent-orange-dim)", borderRadius: "var(--radius-sm)", color: "var(--accent-orange)", flexShrink: 0 }}>
+                  <Truck size={20} />
+                </div>
+                <div>
+                  <div className="tabular-nums" style={{ fontSize: 18, fontWeight: 700, color: "var(--text-heading)" }}>{truckBreakdown.small} Unit</div>
+                  <div style={{ fontSize: 11, color: "var(--text-secondary)", lineHeight: 1.35 }}>Arm Roll &amp; Penunjang</div>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="card" style={{ padding: "16px 20px", flex: 1, border: "1px solid rgba(239, 68, 68, 0.2)" }}>
-            <div className="card-title" style={{ marginBottom: 12, display: "flex", alignItems: "center", gap: 8 }}>
-              <AlertTriangle size={18} style={{ color: "var(--accent-red)" }} />
-              Rencana Aksi Prioritas
+          <div className="card flex-1 flex flex-col">
+            <div className="card-header" style={{ marginBottom: 10 }}>
+              <h3 className="card-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <AlertTriangle size={16} style={{ color: "var(--accent-coral)" }} />
+                Rencana Aksi Prioritas
+              </h3>
             </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 10, maxHeight: 280, overflowY: "auto", paddingRight: 4 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10, maxHeight: 240, overflowY: "auto", paddingRight: 4 }}>
               {actionPlans.map((plan, i) => {
-                const borderLeftColor =
+                const badgeClass =
                   plan.type === "danger"
-                    ? "var(--accent-red)"
+                    ? "badge-critical"
                     : plan.type === "warning"
-                    ? "var(--accent-orange)"
-                    : "var(--accent-green)";
+                    ? "badge-warning"
+                    : "badge-success";
 
                 return (
                   <div
@@ -310,18 +364,18 @@ export default function DecisionSupportPanel({ dashboard }: { dashboard: Decisio
                     style={{
                       display: "flex",
                       flexDirection: "column",
-                      gap: 6,
-                      fontSize: 13,
-                      color: "var(--text-primary)",
+                      gap: 5,
                       background: "var(--bg-input)",
-                      padding: "12px 16px",
-                      borderRadius: "var(--radius-sm)",
-                      borderLeft: `4px solid ${borderLeftColor}`,
+                      border: "1px solid var(--border-primary)",
+                      padding: "11px 14px",
+                      borderRadius: "var(--radius-md)",
                     }}
                   >
-                    <div style={{ fontWeight: 700, color: "var(--text-heading)", display: "flex", alignItems: "center", gap: 8, fontSize: 12 }}>
-                      <div style={{ backgroundColor: borderLeftColor, width: 8, height: 8, borderRadius: "50%" }} />
-                      {plan.dayTitle.toUpperCase()}
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                      <strong style={{ color: "var(--text-heading)", fontSize: 12 }}>{plan.dayTitle}</strong>
+                      <span className={`badge ${badgeClass}`}>
+                        {plan.type === "danger" ? "Prioritas" : plan.type === "warning" ? "Pantau" : "Aman"}
+                      </span>
                     </div>
                     <span style={{ lineHeight: 1.5, color: "var(--text-secondary)", fontSize: 12 }}>{plan.description}</span>
                   </div>
@@ -331,6 +385,6 @@ export default function DecisionSupportPanel({ dashboard }: { dashboard: Decisio
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

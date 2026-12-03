@@ -10,6 +10,7 @@ import {
   Layers,
   RefreshCw,
   Maximize2,
+  Minimize2,
   ZoomIn,
   ZoomOut,
   Sun,
@@ -70,19 +71,19 @@ function useLeaflet(): LeafletModule | null {
 
 function getMarkerColor(riskStatus?: string): string {
   const r = (riskStatus || "").toUpperCase();
-  if (r === "HIGH" || r === "CRITICAL" || r === "KRITIS") return "#fb7185";
+  if (r === "HIGH" || r === "CRITICAL" || r === "KRITIS") return "#ef4444";
   if (r === "MEDIUM" || r === "WARNING" || r === "WASPADA") return "#f59e0b";
-  return "#2dd4a8";
+  return "#10b981";
 }
 
-function createIcon(L: LeafletModule, name: string, riskStatus?: string) {
+function createIcon(L: LeafletModule, name: string, riskStatus?: string, isSelected?: boolean) {
   const color = getMarkerColor(riskStatus);
-  const dotSize = 14;
-  const containerWidth = 88;
+  const dotSize = isSelected ? 15 : 11;
+  const containerWidth = 92;
 
   return L.divIcon({
     className: "custom-map-marker",
-    iconSize: [containerWidth, 40],
+    iconSize: [containerWidth, 36],
     iconAnchor: [containerWidth / 2, dotSize / 2],
     popupAnchor: [0, -dotSize],
     html: `
@@ -91,7 +92,7 @@ function createIcon(L: LeafletModule, name: string, riskStatus?: string) {
         display:flex;
         flex-direction:column;
         align-items:center;
-        gap:5px;
+        gap:4px;
       ">
         <span style="
           display:block;
@@ -99,18 +100,21 @@ function createIcon(L: LeafletModule, name: string, riskStatus?: string) {
           height:${dotSize}px;
           border-radius:50%;
           background:${color};
-          box-shadow:0 0 0 4px ${color}40, 0 0 16px 4px ${color}80, 0 0 32px 8px ${color}30;
+          border:2px solid ${isSelected ? "#ffffff" : "#0f172a"};
+          box-shadow:0 1px 4px rgba(0,0,0,0.45);
           flex-shrink:0;
         "></span>
         <span style="
           color:#ffffff;
+          background:rgba(9,19,34,0.82);
+          padding:1px 5px;
+          border-radius:4px;
           font-size:10px;
-          font-weight:600;
-          font-family:sans-serif;
+          font-weight:${isSelected ? 700 : 600};
+          font-family:Inter,system-ui,sans-serif;
           white-space:nowrap;
-          text-shadow:0 1px 4px rgba(0,0,0,0.85), 0 0 8px rgba(0,0,0,0.7);
-          letter-spacing:0.02em;
-          line-height:1;
+          border:1px solid ${isSelected ? color : "rgba(255,255,255,0.16)"};
+          line-height:1.25;
         ">${name}</span>
       </div>
     `,
@@ -137,6 +141,21 @@ export default function InteractiveMap({ onSelectLocation, selectedLocation }: I
   const markersLayerRef = useRef<LeafletTypes.LayerGroup | null>(null);
 
   const L = useLeaflet();
+
+  // Keyboard Escape closes floating weather card or fullscreen map (R-26 / R-32)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (showWeather) setShowWeather(false);
+        else if (isFullscreen) {
+          setIsFullscreen(false);
+          setTimeout(() => mapInstanceRef.current?.invalidateSize(), 250);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showWeather, isFullscreen]);
 
   const loadMapFromApi = useCallback(async () => {
     const res = await fetch("/api/map");
@@ -219,13 +238,12 @@ export default function InteractiveMap({ onSelectLocation, selectedLocation }: I
   }, []);
 
   function getWeatherIcon(code: number) {
-    if (code === 0 || code === 1) return <Sun size={16} color="#fbbf24" />;
-    if (code === 2 || code === 3) return <Cloud size={16} color="#94a3b8" />;
-    if (code >= 51 && code <= 67) return <CloudRain size={16} color="#38bdf8" />;
-    if (code >= 80 && code <= 82) return <CloudRain size={16} color="#38bdf8" />;
-    if (code >= 71 && code <= 77) return <CloudSnow size={16} color="#e2e8f0" />;
-    if (code >= 95) return <CloudLightning size={16} color="#c084fc" />;
-    return <Cloud size={16} color="#94a3b8" />;
+    if (code === 0 || code === 1) return <Sun size={15} color="#f59e0b" />;
+    if (code === 2 || code === 3) return <Cloud size={15} color="#94a3b8" />;
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return <CloudRain size={15} color="#38bdf8" />;
+    if (code >= 71 && code <= 77) return <CloudSnow size={15} color="#cbd5e1" />;
+    if (code >= 95) return <CloudLightning size={15} color="#a855f7" />;
+    return <Cloud size={15} color="#94a3b8" />;
   }
 
   function getWeatherDesc(code: number) {
@@ -237,7 +255,7 @@ export default function InteractiveMap({ onSelectLocation, selectedLocation }: I
     if (code >= 71 && code <= 75) return "Salju";
     if (code >= 80 && code <= 82) return "Hujan Deras";
     if (code >= 95) return "Badai Petir";
-    return "Tidak Diketahui";
+    return "Berawan";
   }
 
   useEffect(() => {
@@ -267,7 +285,7 @@ export default function InteractiveMap({ onSelectLocation, selectedLocation }: I
     L.control
       .attribution({ position: "bottomleft", prefix: false })
       .addAttribution(
-        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" style="color:#5a6f85">OpenStreetMap</a>'
+        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
       )
       .addTo(map);
 
@@ -297,7 +315,7 @@ export default function InteractiveMap({ onSelectLocation, selectedLocation }: I
     const bounds: [number, number][] = [];
 
     mapData.markers.forEach((marker) => {
-      const icon = createIcon(L, marker.name, marker.riskStatus);
+      const icon = createIcon(L, marker.name, marker.riskStatus, marker.name === selectedLocation);
       const leafletMarker = L.marker([marker.latitude, marker.longitude], { icon });
 
       leafletMarker.on("click", () => {
@@ -310,16 +328,16 @@ export default function InteractiveMap({ onSelectLocation, selectedLocation }: I
     });
 
     if (bounds.length > 0) {
-      map.fitBounds(bounds, { padding: [45, 45], maxZoom: 12 });
+      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 12 });
     }
-  }, [L, mapData, onSelectLocation, loadWeatherForMarker]);
+  }, [L, mapData, selectedLocation, onSelectLocation, loadWeatherForMarker]);
 
   const handleZoomIn = () => mapInstanceRef.current?.zoomIn();
   const handleZoomOut = () => mapInstanceRef.current?.zoomOut();
   const handleRecenter = () => {
     if (!mapInstanceRef.current || !mapData?.markers.length) return;
     const bounds: [number, number][] = mapData.markers.map((m) => [m.latitude, m.longitude]);
-    mapInstanceRef.current.fitBounds(bounds, { padding: [45, 45], maxZoom: 12 });
+    mapInstanceRef.current.fitBounds(bounds, { padding: [40, 40], maxZoom: 12 });
   };
 
   const toggleFullscreen = () => {
@@ -327,108 +345,119 @@ export default function InteractiveMap({ onSelectLocation, selectedLocation }: I
     setTimeout(() => {
       mapInstanceRef.current?.invalidateSize();
       handleRecenter();
-    }, 300);
+    }, 280);
   };
 
   return (
     <div
-      className={`interactive-map-wrapper animate-fade-in ${isFullscreen ? "interactive-map-fullscreen" : ""}`}
+      className={`interactive-map-card ${isFullscreen ? "interactive-map-fullscreen" : ""}`}
       style={{
-        marginBottom: 16,
         position: isFullscreen ? "fixed" : "relative",
         inset: isFullscreen ? 0 : undefined,
         zIndex: isFullscreen ? 1000 : undefined,
-        height: isFullscreen ? "100vh" : 340,
-        borderRadius: isFullscreen ? 0 : "var(--radius-lg)",
-        overflow: "hidden",
-        border: isFullscreen ? "none" : "1px solid var(--border-primary)",
-        transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+        display: "flex",
+        flexDirection: "column",
       }}
     >
-      <div
-        ref={mapContainerRef}
-        id="interactive-map"
-        style={{ width: "100%", height: "100%", background: "var(--bg-card)" }}
-      />
-
-      {isLoading && (
-        <div className="map-loading-overlay">
-          <div className="map-loading-spinner" />
-          <span style={{ color: "var(--text-secondary)", fontSize: 13, marginTop: 12 }}>
-            Memuat data 44 kecamatan...
-          </span>
-        </div>
-      )}
-
-      {error && !isLoading && (
-        <div className="map-loading-overlay">
-          <AlertTriangle size={28} style={{ color: "var(--accent-coral)" }} />
-          <span style={{ color: "var(--accent-coral)", fontSize: 13, marginTop: 8 }}>{error}</span>
-          <button className="btn" onClick={handleRefreshMap} style={{ marginTop: 12, fontSize: 12 }}>
-            <RefreshCw size={14} /> Coba Lagi
-          </button>
-        </div>
-      )}
-
-      <div className="interactive-map-header">
+      {/* Bar Header Solid di Atas Peta (Tidak Pernah Bertabrakan dengan Tombol Zoom!) */}
+      <div className="interactive-map-topbar">
         <div>
           <h2
             style={{
-              fontSize: 16,
+              fontSize: 15,
               fontWeight: 700,
-              color: "var(--accent-green)",
+              color: "var(--text-heading)",
               margin: 0,
               display: "flex",
               alignItems: "center",
               gap: 8,
             }}
           >
-            <Activity size={17} />
+            <Activity size={16} style={{ color: "var(--accent-green)" }} />
             Peta 44 Kecamatan DKI Jakarta
           </h2>
-          <p style={{ fontSize: 12, color: "var(--text-secondary)", margin: "4px 0 0" }}>
-            Klik titik kecamatan untuk menyaring rencana &amp; cek prakiraan cuaca Open-Meteo
+          <p style={{ fontSize: 12, color: "var(--text-secondary)", margin: "2px 0 0" }}>
+            Klik titik kecamatan untuk menyaring tabel jadwal &amp; melihat prakiraan cuaca Open-Meteo 7 hari.
           </p>
         </div>
 
-        {mapData && (
-          <div style={{ display: "flex", gap: 8 }}>
-            <div className="map-stat-pill">
-              <Layers size={13} />
-              <span>{mapData.summary.totalAreas} Kecamatan</span>
-            </div>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+          {selectedLocation && (
+            <span className="badge badge-info">Aktif: {selectedLocation}</span>
+          )}
+          {mapData && (
+            <span className="badge badge-success">
+              <Layers size={12} /> {mapData.summary.totalAreas} Kecamatan
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div
+        className="interactive-map-wrapper"
+        style={{
+          height: isFullscreen ? "calc(100dvh - 64px)" : 340,
+          width: "100%",
+        }}
+      >
+        <div
+          ref={mapContainerRef}
+          id="interactive-map"
+          style={{ width: "100%", height: "100%", background: "var(--bg-card)" }}
+        />
+
+        {isLoading && (
+          <div className="map-loading-overlay">
+            <div className="map-loading-spinner" />
+            <span style={{ color: "var(--text-secondary)", fontSize: 13, marginTop: 10 }}>
+              Memuat koordinat 44 kecamatan...
+            </span>
           </div>
         )}
-      </div>
 
-      <div className="map-zoom-controls">
-        <button className="map-zoom-btn" onClick={handleZoomIn} title="Perbesar">
-          <ZoomIn size={16} />
-        </button>
-        <button className="map-zoom-btn" onClick={handleZoomOut} title="Perkecil">
-          <ZoomOut size={16} />
-        </button>
-        <div style={{ height: 1, background: "var(--border-primary)", margin: "2px 4px" }} />
-        <button className="map-zoom-btn" onClick={handleRecenter} title="Pusatkan Peta">
-          <MapPin size={16} />
-        </button>
+        {error && !isLoading && (
+          <div className="map-loading-overlay">
+            <AlertTriangle size={26} style={{ color: "var(--accent-coral)" }} />
+            <span style={{ color: "var(--accent-coral)", fontSize: 13, marginTop: 8 }}>{error}</span>
+            <button type="button" className="btn btn-sm" onClick={handleRefreshMap} style={{ marginTop: 12 }}>
+              <RefreshCw size={14} /> Coba Lagi
+            </button>
+          </div>
+        )}
+
+        <div className="map-zoom-controls">
+          <button type="button" className="map-zoom-btn" onClick={handleZoomIn} aria-label="Perbesar peta" title="Perbesar">
+            <ZoomIn size={16} />
+          </button>
+          <button type="button" className="map-zoom-btn" onClick={handleZoomOut} aria-label="Perkecil peta" title="Perkecil">
+            <ZoomOut size={16} />
+          </button>
+          <div style={{ height: 1, background: "var(--border-primary)", margin: "2px 4px" }} />
+          <button type="button" className="map-zoom-btn" onClick={handleRecenter} aria-label="Pusatkan peta Jakarta" title="Pusatkan Peta">
+            <MapPin size={16} />
+          </button>
+          <button
+            type="button"
+            className="map-zoom-btn"
+            onClick={toggleFullscreen}
+            aria-label={isFullscreen ? "Keluar layar penuh" : "Buka layar penuh"}
+            title={isFullscreen ? "Keluar Layar Penuh" : "Layar Penuh"}
+          >
+            {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+          </button>
+        </div>
+
         <button
-          className="map-zoom-btn"
-          onClick={toggleFullscreen}
-          title={isFullscreen ? "Keluar Layar Penuh" : "Layar Penuh"}
+          type="button"
+          className="map-refresh-btn"
+          onClick={handleRefreshMap}
+          disabled={isLoading}
+          aria-label="Muat ulang data peta"
+          title="Muat ulang data peta"
         >
-          <Maximize2 size={16} />
+          <RefreshCw size={14} className={isLoading ? "map-spin" : ""} />
         </button>
       </div>
-
-      <button
-        className="map-refresh-btn"
-        onClick={handleRefreshMap}
-        disabled={isLoading}
-        title="Muat ulang data peta"
-      >
-        <RefreshCw size={14} className={isLoading ? "map-spin" : ""} />
-      </button>
 
       {selectedLocation &&
         weatherData &&
@@ -436,45 +465,43 @@ export default function InteractiveMap({ onSelectLocation, selectedLocation }: I
         typeof document !== "undefined" &&
         createPortal(
           <div
+            role="dialog"
+            aria-label={`Prakiraan cuaca 7 hari untuk ${selectedLocation}`}
             style={{
               position: "fixed",
-              bottom: 20,
-              right: 20,
+              bottom: 16,
+              right: 16,
               zIndex: 9999,
-              background: "rgba(15, 23, 42, 0.94)",
-              border: "1px solid rgba(51, 65, 85, 0.85)",
+              background: "var(--bg-card)",
+              border: "1px solid var(--border-light)",
               borderRadius: "var(--radius-lg)",
               padding: 15,
-              boxShadow: "0 10px 25px rgba(0,0,0,0.5)",
+              boxShadow: "var(--shadow-elevated)",
               width: 315,
-              backdropFilter: "blur(10px)",
+              maxWidth: "calc(100vw - 32px)",
             }}
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-              <h3 style={{ fontSize: 13.5, fontWeight: 700, color: "#f8fafc", margin: 0 }}>
+              <h3 style={{ fontSize: 13.5, fontWeight: 700, color: "var(--text-heading)", margin: 0 }}>
                 Prakiraan Cuaca 7 Hari
               </h3>
               <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                <span
-                  style={{
-                    fontSize: 11,
-                    color: "var(--accent-green)",
-                    fontWeight: 600,
-                    background: "var(--accent-green-dim)",
-                    padding: "2px 6px",
-                    borderRadius: 4,
-                  }}
-                >
-                  {selectedLocation}
-                </span>
+                <span className="badge badge-success">{selectedLocation}</span>
                 <button
+                  type="button"
+                  aria-label="Tutup prakiraan cuaca"
                   onClick={() => setShowWeather(false)}
                   style={{
                     background: "none",
-                    border: "none",
+                    border: "1px solid var(--border-primary)",
+                    borderRadius: 6,
                     color: "var(--text-secondary)",
                     cursor: "pointer",
-                    padding: 2,
+                    width: 28,
+                    height: 28,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
                   }}
                 >
                   <X size={14} />
@@ -485,16 +512,16 @@ export default function InteractiveMap({ onSelectLocation, selectedLocation }: I
             {weatherFallback && (
               <div
                 style={{
-                  background: "var(--accent-orange-dim)",
-                  border: "1px solid rgba(245, 158, 11, 0.35)",
-                  color: "#fcd34d",
+                  background: "var(--banner-warn-bg)",
+                  border: "1px solid var(--banner-warn-border)",
+                  color: "var(--banner-warn-title)",
                   fontSize: 11,
                   padding: "6px 8px",
                   borderRadius: 6,
                   marginBottom: 8,
                 }}
               >
-                Mode Fallback Cuaca: Open-Meteo tidak merespons, memakai nilai asumsi musiman (8 mm).
+                Mode Fallback Cuaca: Open-Meteo tidak merespons, memakai asumsi musiman (8 mm).
               </div>
             )}
 
@@ -513,8 +540,8 @@ export default function InteractiveMap({ onSelectLocation, selectedLocation }: I
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     <div
                       style={{
-                        background: isWet ? "rgba(56, 189, 248, 0.1)" : "rgba(250, 204, 21, 0.1)",
-                        border: `1px solid ${isWet ? "rgba(56, 189, 248, 0.3)" : "rgba(250, 204, 21, 0.3)"}`,
+                        background: isWet ? "var(--banner-info-bg)" : "var(--banner-warn-bg)",
+                        border: `1px solid ${isWet ? "var(--banner-info-border)" : "var(--banner-warn-border)"}`,
                         borderRadius: 6,
                         padding: "8px 10px",
                         marginBottom: 2,
@@ -527,8 +554,8 @@ export default function InteractiveMap({ onSelectLocation, selectedLocation }: I
                         <div style={{ fontSize: 10, color: "var(--text-muted)", textTransform: "uppercase", fontWeight: 700 }}>
                           Ringkasan 7 Hari ({weatherFallback ? "Fallback" : "Open-Meteo"})
                         </div>
-                        <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text-primary)", marginTop: 2 }}>
-                          Total: {totalRain.toFixed(1)} mm · Rata2: {avgRain.toFixed(1)} mm/hari
+                        <div className="tabular-nums" style={{ fontSize: 12, fontWeight: 600, color: "var(--text-heading)", marginTop: 2 }}>
+                          Total: {totalRain.toFixed(1)} mm · Rata2: {avgRain.toFixed(1)} mm/hr
                         </div>
                       </div>
                       <span className={`badge ${isWet ? "badge-info" : "badge-warning"}`}>
@@ -552,7 +579,7 @@ export default function InteractiveMap({ onSelectLocation, selectedLocation }: I
                             alignItems: "center",
                             justifyContent: "space-between",
                             padding: "5px 9px",
-                            background: "rgba(255,255,255,0.03)",
+                            background: "var(--bg-input)",
                             borderRadius: 6,
                           }}
                         >
@@ -562,13 +589,13 @@ export default function InteractiveMap({ onSelectLocation, selectedLocation }: I
                             </span>
                             {getWeatherIcon(code)}
                           </div>
-                          <div style={{ flex: 1, color: "var(--text-primary)", fontSize: 11 }}>
+                          <div style={{ flex: 1, color: "var(--text-primary)", fontSize: 11.5 }}>
                             {getWeatherDesc(code)}
                           </div>
-                          <div style={{ display: "flex", alignItems: "center", gap: 8, width: 88, justifyContent: "flex-end" }}>
-                            {rain > 0 && <span style={{ color: "#38bdf8", fontSize: 10 }}>{rain}mm</span>}
-                            <div style={{ display: "flex", gap: 4, fontSize: 11, fontWeight: 600 }}>
-                              <span style={{ color: "#f8fafc" }}>{Math.round(maxTemp)}°</span>
+                          <div className="tabular-nums" style={{ display: "flex", alignItems: "center", gap: 8, width: 92, justifyContent: "flex-end" }}>
+                            {rain > 0 && <span style={{ color: "var(--accent-blue)", fontSize: 10.5 }}>{rain}mm</span>}
+                            <div style={{ display: "flex", gap: 4, fontSize: 11.5, fontWeight: 600 }}>
+                              <span style={{ color: "var(--text-heading)" }}>{Math.round(maxTemp)}°</span>
                               <span style={{ color: "var(--text-muted)" }}>{Math.round(minTemp)}°</span>
                             </div>
                           </div>

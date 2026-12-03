@@ -17,6 +17,7 @@ import {
   Info,
   PieChart,
   ChevronRight,
+  Search,
 } from "lucide-react";
 
 const MapComponent = dynamic(() => import("@/app/components/map/MapComponent"), {
@@ -24,7 +25,7 @@ const MapComponent = dynamic(() => import("@/app/components/map/MapComponent"), 
   loading: () => (
     <div
       style={{
-        height: "450px",
+        height: 460,
         background: "var(--bg-input)",
         borderRadius: "var(--radius-md)",
         display: "flex",
@@ -32,11 +33,11 @@ const MapComponent = dynamic(() => import("@/app/components/map/MapComponent"), 
         alignItems: "center",
         justifyContent: "center",
         color: "var(--text-muted)",
-        gap: 12,
+        gap: 10,
       }}
     >
       <Loader2 size={24} className="animate-spin" style={{ color: "var(--accent-blue)" }} />
-      <span style={{ fontSize: "13px" }}>Memuat Peta Autopilot...</span>
+      <span style={{ fontSize: 13 }}>Memuat Peta Autopilot...</span>
     </div>
   ),
 });
@@ -51,6 +52,7 @@ export default function AutopilotDashboard() {
   const [all44Rows, setAll44Rows] = useState<PlanRowItem[]>([]);
   const [listMode, setListMode] = useState<"top5" | "all44">("top5");
   const [selectedKecamatan, setSelectedKecamatan] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isAllLoading, setIsAllLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -87,6 +89,7 @@ export default function AutopilotDashboard() {
 
   const handleSwitchMode = (mode: "top5" | "all44") => {
     setListMode(mode);
+    setSearchTerm("");
     if (mode === "all44" && all44Rows.length === 0 && !isAllLoading) {
       setIsAllLoading(true);
       fetchOperationalPlan({
@@ -133,6 +136,14 @@ export default function AutopilotDashboard() {
     return data?.top_kecamatan || [];
   }, [listMode, all44Rows, data]);
 
+  const filteredLocations = useMemo(() => {
+    if (!searchTerm.trim()) return mapLocations;
+    const q = searchTerm.toLowerCase();
+    return mapLocations.filter(
+      (loc) => loc.location.toLowerCase().includes(q) || loc.city.toLowerCase().includes(q)
+    );
+  }, [mapLocations, searchTerm]);
+
   const summary = useMemo(() => {
     if (!data?.top_kecamatan) return null;
     const locations = data.top_kecamatan;
@@ -156,19 +167,22 @@ export default function AutopilotDashboard() {
   if (isLoading) {
     return (
       <div className="page-content">
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "center",
-            alignItems: "center",
-            height: "60vh",
-            color: "var(--text-muted)",
-            gap: 12,
-          }}
-        >
-          <Loader2 size={32} className="animate-spin" style={{ color: "var(--accent-blue)" }} />
-          <span style={{ fontSize: "14px" }}>Sinkronisasi Ringkasan Autopilot 44 Kecamatan...</span>
+        <div className="page-shell">
+          <div
+            className="card"
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+              alignItems: "center",
+              height: "52vh",
+              color: "var(--text-muted)",
+              gap: 12,
+            }}
+          >
+            <Loader2 size={30} className="animate-spin" style={{ color: "var(--accent-blue)" }} />
+            <span style={{ fontSize: 14 }}>Sinkronisasi Ringkasan Autopilot 44 Kecamatan...</span>
+          </div>
         </div>
       </div>
     );
@@ -177,21 +191,27 @@ export default function AutopilotDashboard() {
   if (error) {
     return (
       <div className="page-content">
-        <DataHonestyBanner />
-        <div className="card" style={{ borderLeft: "4px solid var(--accent-red)", padding: "16px 20px" }}>
-          <h3
-            style={{
-              color: "var(--accent-coral)",
-              fontSize: "16px",
-              margin: "0 0 8px 0",
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-            }}
+        <div className="page-shell">
+          <DataHonestyBanner />
+          <div
+            role="alert"
+            className="card"
+            style={{ borderColor: "var(--banner-danger-border)", background: "var(--banner-danger-bg)" }}
           >
-            <AlertTriangle size={18} /> Gagal Sinkronisasi Autopilot
-          </h3>
-          <p style={{ color: "var(--text-secondary)", fontSize: "13px", margin: 0 }}>{error}</p>
+            <h2
+              style={{
+                color: "var(--banner-danger-text)",
+                fontSize: 16,
+                margin: "0 0 6px 0",
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+              }}
+            >
+              <AlertTriangle size={18} /> Gagal Sinkronisasi Autopilot
+            </h2>
+            <p style={{ color: "var(--text-secondary)", fontSize: 13, margin: 0 }}>{error}</p>
+          </div>
         </div>
       </div>
     );
@@ -202,270 +222,267 @@ export default function AutopilotDashboard() {
   const formatNumber = (num: number) => new Intl.NumberFormat("id-ID").format(num);
 
   return (
-    <div className="page-content" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <div>
-        <h1 style={{ fontSize: 21, fontWeight: 700, color: "var(--text-heading)", margin: 0 }}>
-          Ringkasan Autopilot Harian DKI Jakarta
-        </h1>
-        <p style={{ fontSize: "12.5px", color: "var(--text-muted)", margin: "4px 0 0 0" }}>
-          Klik salah satu kecamatan di daftar atau peta untuk memeriksa rincian kebutuhan armada (basis DLH DKI: 1.650 unit campuran, 6 T × 1 rit, 12.881 PJLP), P10/P50/P90, dan jendela angkutnya.
-        </p>
-      </div>
-
-      <DataHonestyBanner />
-
-      <div
-        className="card"
-        style={{
-          padding: "14px 18px",
-          border: "1px solid rgba(56, 189, 248, 0.25)",
-          display: "flex",
-          alignItems: "center",
-          gap: 12,
-        }}
-      >
-        <Info size={16} style={{ color: "var(--accent-blue)", flexShrink: 0 }} />
-        <span style={{ fontSize: 13.5, color: "var(--text-secondary)", lineHeight: 1.45 }}>
-          {summary?.criticalCount && summary.criticalCount > 0 ? (
-            <>
-              Sistem mendeteksi{" "}
-              <strong style={{ color: "var(--accent-coral)" }}>
-                {summary.criticalCount} kecamatan berstatus kritis
-              </strong>{" "}
-              di Top 5 hari ini ({data.event_today || "Aktivitas Harian"}). Klik kecamatan untuk cek defisit armadanya.
-            </>
-          ) : (
-            <>
-              Kondisi harian berstatus <strong style={{ color: "var(--accent-green)" }}>terkendali</strong> (
-              {data.event_today || "Operasional Rutin"}). Wilayah hujan terdeteksi: {data.rainy_regions ?? 0} kecamatan.
-            </>
+    <div className="page-content">
+      <div className="page-shell">
+        <header className="page-header-bar">
+          <div>
+            <span className="page-kicker">Pemantauan Cepat · Basis DLH DKI</span>
+            <h1 className="page-title">Ringkasan Autopilot Harian DKI Jakarta</h1>
+            <p className="page-subtitle">
+              Klik kecamatan di daftar atau peta untuk memeriksa rincian kebutuhan armada (1.650 unit campuran · 6 T × 1 rit · 12.881 PJLP), P10/P50/P90, dan jendela angkutnya.
+            </p>
+          </div>
+          {selectedKecamatan && (
+            <span className="badge badge-info">Kecamatan Aktif: {selectedKecamatan}</span>
           )}
-        </span>
-      </div>
+        </header>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: 16 }}>
-        <div className="card" style={{ padding: "18px" }}>
-          <div
-            className="card-title"
-            style={{
-              marginBottom: 12,
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              gap: 8,
-              fontSize: 15,
-            }}
-          >
-            <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <Map size={16} style={{ color: "var(--text-muted)" }} />
-              {listMode === "all44" ? "Peta Seluruh 44 Kecamatan" : "Peta Top 5 Kecamatan Hari Ini"}
-            </span>
-            {selectedKecamatan && (
-              <span className="badge badge-info">Terpilih: {selectedKecamatan}</span>
-            )}
-          </div>
-          <div style={{ borderRadius: "var(--radius-sm)", overflow: "hidden", height: "450px", border: "1px solid var(--border-primary)" }}>
-            <MapComponent
-              locations={mapLocations}
-              selectedLocation={selectedKecamatan}
-              onSelectLocation={handleSelectKecamatan}
-            />
-          </div>
-        </div>
+        <DataHonestyBanner />
 
-        <div className="card" style={{ padding: "18px", display: "flex", flexDirection: "column" }}>
-          <div
-            style={{
-              marginBottom: 12,
-              display: "flex",
-              flexWrap: "wrap",
-              justifyContent: "space-between",
-              alignItems: "center",
-              gap: 8,
-            }}
-          >
-            <div className="card-title" style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 15, margin: 0 }}>
-              <MapPin size={16} style={{ color: "var(--accent-green)" }} />
-              Klik Kecamatan untuk Detail Armada
-            </div>
-
-            <div style={{ display: "flex", gap: 6 }}>
-              <button
-                type="button"
-                className={`btn ${listMode === "top5" ? "btn-primary" : ""}`}
-                onClick={() => handleSwitchMode("top5")}
-                style={{ padding: "6px 12px", fontSize: 12, minHeight: 36 }}
-              >
-                Top 5
-              </button>
-              <button
-                type="button"
-                className={`btn ${listMode === "all44" ? "btn-primary" : ""}`}
-                onClick={() => handleSwitchMode("all44")}
-                style={{ padding: "6px 12px", fontSize: 12, minHeight: 36 }}
-              >
-                Semua 44 Kec.
-              </button>
-            </div>
-          </div>
-
-          <div
-            style={{
-              overflowY: "auto",
-              maxHeight: "430px",
-              display: "flex",
-              flexDirection: "column",
-              gap: 8,
-              paddingRight: 4,
-            }}
-            className="no-scrollbar"
-          >
-            {listMode === "all44" && isAllLoading ? (
-              <div style={{ padding: "40px 12px", textAlign: "center", color: "var(--text-secondary)", fontSize: 13 }}>
-                <Loader2 size={20} className="animate-spin" style={{ margin: "0 auto 8px", color: "var(--accent-blue)" }} />
-                Menghitung seluruh 44 kecamatan...
-              </div>
-            ) : mapLocations.length > 0 ? (
-              mapLocations.map((loc, idx) => {
-                const s = (loc.status || "").toUpperCase();
-                let statusColor = "var(--accent-green)";
-                if (s === "CRITICAL" || s === "KRITIS" || s === "DANGER") {
-                  statusColor = "var(--accent-coral)";
-                } else if (s === "WARNING" || s === "WASPADA" || s === "SEDANG") {
-                  statusColor = "var(--accent-orange)";
-                }
-
-                const isSelected = selectedKecamatan === loc.location;
-                const unitNote = listMode === "all44" ? "Truk (P90 · 6T)" : "Truk (6T Campuran)";
-
-                return (
-                  <button
-                    key={loc.location}
-                    type="button"
-                    onClick={() => handleSelectKecamatan(loc.location)}
-                    aria-pressed={isSelected}
-                    style={{
-                      width: "100%",
-                      textAlign: "left",
-                      padding: "11px 13px",
-                      borderRadius: "var(--radius-md)",
-                      background: isSelected ? "rgba(45, 212, 168, 0.1)" : "var(--bg-input)",
-                      border: isSelected ? "1px solid var(--accent-green)" : "1px solid var(--border-primary)",
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      gap: 10,
-                      cursor: "pointer",
-                      transition: "border-color 0.15s ease, background 0.15s ease",
-                    }}
-                  >
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: "14px", fontWeight: 700, color: "var(--text-heading)", display: "flex", alignItems: "center", gap: 6 }}>
-                        <span>#{idx + 1} · {loc.location}</span>
-                      </div>
-                      <div style={{ fontSize: "11.5px", color: "var(--text-muted)", marginTop: 3, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                          <Building size={11} /> {loc.city}
-                        </span>
-                        {loc.latitude && loc.longitude && (
-                          <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                            <Locate size={11} /> {loc.latitude.toFixed(3)}, {loc.longitude.toFixed(3)}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
-                      <div style={{ textAlign: "right" }}>
-                        <div style={{ fontSize: "13.5px", fontWeight: 700, color: "var(--text-primary)" }}>
-                          {loc.volume_ton} T
-                        </div>
-                        <div style={{ fontSize: "11px", color: "var(--text-secondary)", display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 5 }}>
-                          <span
-                            style={{
-                              width: 7,
-                              height: 7,
-                              borderRadius: "50%",
-                              backgroundColor: statusColor,
-                              display: "inline-block",
-                            }}
-                          />
-                          {loc.trucks} {unitNote}
-                        </div>
-                      </div>
-                      <ChevronRight size={16} style={{ color: isSelected ? "var(--accent-green)" : "var(--text-muted)" }} />
-                    </div>
-                  </button>
-                );
-              })
+        {/* Status Bar Autopilot */}
+        <div
+          role="status"
+          style={{
+            padding: "12px 16px",
+            borderRadius: "var(--radius-md)",
+            background: "var(--banner-info-bg)",
+            border: "1px solid var(--banner-info-border)",
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            fontSize: 13,
+            color: "var(--banner-info-text)",
+          }}
+        >
+          <Info size={16} style={{ color: "var(--accent-blue)", flexShrink: 0 }} />
+          <span>
+            {summary?.criticalCount && summary.criticalCount > 0 ? (
+              <>
+                Sistem mendeteksi{" "}
+                <strong style={{ color: "var(--accent-coral)" }}>
+                  {summary.criticalCount} kecamatan berstatus kritis
+                </strong>{" "}
+                di Top 5 hari ini ({data.event_today || "Aktivitas Harian"}). Klik kecamatan untuk memeriksa defisit armadanya.
+              </>
             ) : (
-              <p style={{ color: "var(--text-muted)", textAlign: "center", marginTop: "40px", fontSize: 13 }}>
-                Tidak ada data lokasi.
-              </p>
+              <>
+                Kondisi harian berstatus <strong style={{ color: "var(--accent-green)" }}>terkendali</strong> (
+                {data.event_today || "Operasional Rutin"}). Wilayah hujan terdeteksi: {data.rainy_regions ?? 0} kecamatan.
+              </>
             )}
-          </div>
+          </span>
         </div>
-      </div>
 
-      {selectedKecamatan && (
-        <div id="autopilot-fleet-detail">
-          <AutopilotFleetDetailCard kecamatan={selectedKecamatan} />
-        </div>
-      )}
+        {/* 2 Panel Utama Sama Tinggi (Peta Kiri + Daftar Kecamatan Kanan) */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-4 items-stretch">
+          <div className="card flex flex-col h-full">
+            <div className="card-header" style={{ marginBottom: 12 }}>
+              <h2 className="card-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <Map size={16} style={{ color: "var(--text-muted)" }} />
+                {listMode === "all44" ? "Peta Seluruh 44 Kecamatan" : "Peta Top 5 Kecamatan Hari Ini"}
+              </h2>
+              <span className="badge badge-neutral tabular-nums">{mapLocations.length} Titik</span>
+            </div>
 
-      {summary && (
-        <div className="card" style={{ padding: "20px" }}>
-          <div className="card-title" style={{ marginBottom: 16, display: "flex", alignItems: "center", gap: 8, fontSize: 15 }}>
-            <PieChart size={18} style={{ color: "var(--text-muted)" }} />
-            Ringkasan DKI Jakarta (44 Kec.) &amp; Top 5 Kecamatan
+            <div style={{ borderRadius: "var(--radius-md)", overflow: "hidden", height: 460, border: "1px solid var(--border-primary)" }}>
+              <MapComponent
+                locations={mapLocations}
+                selectedLocation={selectedKecamatan}
+                onSelectLocation={handleSelectKecamatan}
+              />
+            </div>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            <div style={summaryItemStyle}>
-              <div style={summaryLabelStyle}>Total 44 Kec. (Simulasi)</div>
-              <div style={summaryValueStyle}>{formatNumber(Number(summary.cityTotalVolume))} Ton</div>
-            </div>
 
-            <div style={summaryItemStyle}>
-              <div style={summaryLabelStyle}>Estimasi Truk DKI (Armada 6T)</div>
-              <div style={summaryValueStyle}>{formatNumber(summary.cityTotalTrucks)} Unit</div>
-            </div>
+          <div className="card flex flex-col h-full">
+            <div className="card-header" style={{ marginBottom: 10 }}>
+              <h2 className="card-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <MapPin size={16} style={{ color: "var(--accent-green)" }} />
+                Pilih Kecamatan
+              </h2>
 
-            <div style={summaryItemStyle}>
-              <div style={summaryLabelStyle}>Total Top 5 Kecamatan</div>
-              <div style={summaryValueStyle}>{formatNumber(Number(summary.topVolume))} Ton</div>
-            </div>
-
-            <div style={summaryItemStyle}>
-              <div style={summaryLabelStyle}>Rata-rata Top 5 / Kec.</div>
-              <div style={summaryValueStyle}>
-                {(Number(summary.topVolume) / Math.max(1, summary.topCount)).toFixed(1)} Ton
+              <div role="tablist" aria-label="Filter daftar kecamatan" style={{ display: "flex", gap: 6 }}>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={listMode === "top5"}
+                  className={`btn btn-sm ${listMode === "top5" ? "btn-primary" : ""}`}
+                  onClick={() => handleSwitchMode("top5")}
+                >
+                  Top 5
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={listMode === "all44"}
+                  className={`btn btn-sm ${listMode === "all44" ? "btn-primary" : ""}`}
+                  onClick={() => handleSwitchMode("all44")}
+                >
+                  Semua 44 Kec.
+                </button>
               </div>
             </div>
+
+            {/* Pencarian Cepat di Panel Daftar */}
+            <div style={{ position: "relative", marginBottom: 10 }}>
+              <Search size={14} style={{ position: "absolute", left: 11, top: "50%", transform: "translateY(-50%)", color: "var(--text-muted)", pointerEvents: "none" }} />
+              <input
+                type="text"
+                aria-label="Cari kecamatan atau wilayah kota"
+                placeholder="Cari nama kecamatan / wilayah..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="form-input-compact"
+                style={{ width: "100%", paddingLeft: 32 }}
+              />
+            </div>
+
+            <div
+              style={{
+                overflowY: "auto",
+                height: 408,
+                display: "flex",
+                flexDirection: "column",
+                gap: 8,
+                paddingRight: 4,
+              }}
+            >
+              {listMode === "all44" && isAllLoading ? (
+                <div style={{ padding: "40px 12px", textAlign: "center", color: "var(--text-secondary)", fontSize: 13 }}>
+                  <Loader2 size={20} className="animate-spin" style={{ margin: "0 auto 8px", color: "var(--accent-blue)" }} />
+                  Menghitung seluruh 44 kecamatan...
+                </div>
+              ) : filteredLocations.length > 0 ? (
+                filteredLocations.map((loc, idx) => {
+                  const s = (loc.status || "").toUpperCase();
+                  let statusBadge = "badge-success";
+                  let statusLabel = "AMAN";
+                  if (s === "CRITICAL" || s === "KRITIS" || s === "DANGER") {
+                    statusBadge = "badge-critical";
+                    statusLabel = "KRITIS";
+                  } else if (s === "WARNING" || s === "WASPADA" || s === "SEDANG") {
+                    statusBadge = "badge-warning";
+                    statusLabel = "WASPADA";
+                  }
+
+                  const isSelected = selectedKecamatan === loc.location;
+
+                  return (
+                    <button
+                      key={loc.location}
+                      type="button"
+                      onClick={() => handleSelectKecamatan(loc.location)}
+                      aria-pressed={isSelected}
+                      style={{
+                        width: "100%",
+                        textAlign: "left",
+                        padding: "11px 14px",
+                        borderRadius: "var(--radius-md)",
+                        background: isSelected ? "var(--accent-green-dim)" : "var(--bg-input)",
+                        border: isSelected ? "1.5px solid var(--accent-green)" : "1px solid var(--border-primary)",
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        gap: 10,
+                        cursor: "pointer",
+                        transition: "border-color 0.15s ease, background-color 0.15s ease",
+                      }}
+                    >
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: 14, fontWeight: 700, color: "var(--text-heading)", display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                          <span>#{idx + 1} · {loc.location}</span>
+                          <span className={`badge ${statusBadge}`} style={{ padding: "2px 6px", fontSize: 10 }}>
+                            {statusLabel}
+                          </span>
+                        </div>
+                        <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 4, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                            <Building size={11} /> {loc.city}
+                          </span>
+                          {loc.latitude && loc.longitude && (
+                            <span className="tabular-nums" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                              <Locate size={11} /> {loc.latitude.toFixed(3)}, {loc.longitude.toFixed(3)}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
+                        <div className="tabular-nums" style={{ textAlign: "right" }}>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: "var(--text-heading)" }}>
+                            {loc.volume_ton} T
+                          </div>
+                          <div style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>
+                            {loc.trucks} truk
+                          </div>
+                        </div>
+                        <ChevronRight size={16} style={{ color: isSelected ? "var(--accent-green)" : "var(--text-muted)" }} />
+                      </div>
+                    </button>
+                  );
+                })
+              ) : (
+                <div style={{ padding: "36px 12px", textAlign: "center", color: "var(--text-muted)", fontSize: 13 }}>
+                  Kecamatan &quot;{searchTerm}&quot; tidak ditemukan.
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      )}
 
-      <DataHonestyFooter />
+        {/* Detail Armada Kecamatan Terpilih */}
+        {selectedKecamatan && (
+          <div id="autopilot-fleet-detail">
+            <AutopilotFleetDetailCard kecamatan={selectedKecamatan} />
+          </div>
+        )}
+
+        {/* 4 Kartu Ringkasan Simetris (ZERO orphan card di tablet!) */}
+        {summary && (
+          <section className="card" aria-label="Ringkasan agregat DKI Jakarta">
+            <div className="card-header" style={{ marginBottom: 14 }}>
+              <h2 className="card-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <PieChart size={17} style={{ color: "var(--accent-blue)" }} />
+                Ringkasan DKI Jakarta (44 Kec.) &amp; Top 5 Kecamatan
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+              <div className="stat-card" style={{ background: "var(--bg-input)" }}>
+                <span className="stat-label">Total 44 Kec. (Simulasi)</span>
+                <div className="stat-value" style={{ fontSize: 22 }}>
+                  {formatNumber(Number(summary.cityTotalVolume))} <span className="unit">Ton</span>
+                </div>
+                <span className="stat-trend">Basis kalibrasi DLH 8.445,6 T/hr</span>
+              </div>
+
+              <div className="stat-card" style={{ background: "var(--bg-input)" }}>
+                <span className="stat-label">Estimasi Truk DKI (6T)</span>
+                <div className="stat-value" style={{ fontSize: 22 }}>
+                  {formatNumber(summary.cityTotalTrucks)} <span className="unit">Unit</span>
+                </div>
+                <span className="stat-trend">Rentang armada DLH 1.600–1.700 unit</span>
+              </div>
+
+              <div className="stat-card" style={{ background: "var(--bg-input)" }}>
+                <span className="stat-label">Total Top 5 Kecamatan</span>
+                <div className="stat-value" style={{ fontSize: 22 }}>
+                  {formatNumber(Number(summary.topVolume))} <span className="unit">Ton</span>
+                </div>
+                <span className="stat-trend">Konsentrasi volume tertinggi hari ini</span>
+              </div>
+
+              <div className="stat-card" style={{ background: "var(--bg-input)" }}>
+                <span className="stat-label">Rata-rata Top 5 / Kec.</span>
+                <div className="stat-value" style={{ fontSize: 22 }}>
+                  {(Number(summary.topVolume) / Math.max(1, summary.topCount)).toFixed(1)} <span className="unit">Ton</span>
+                </div>
+                <span className="stat-trend">Prioritas utama alokasi ritase</span>
+              </div>
+            </div>
+          </section>
+        )}
+
+        <DataHonestyFooter />
+      </div>
     </div>
   );
 }
-
-const summaryItemStyle: React.CSSProperties = {
-  backgroundColor: "rgba(15, 23, 42, 0.4)",
-  padding: "16px 20px",
-  borderRadius: "10px",
-  border: "1px solid var(--border-primary)",
-};
-
-const summaryLabelStyle: React.CSSProperties = {
-  fontSize: "12.5px",
-  fontWeight: 600,
-  color: "var(--text-muted)",
-  marginBottom: "6px",
-};
-
-const summaryValueStyle: React.CSSProperties = {
-  fontSize: "17px",
-  fontWeight: 700,
-  color: "var(--text-primary)",
-};
