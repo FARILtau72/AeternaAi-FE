@@ -8,7 +8,7 @@ interface StageInfo {
   timeLabel: string;
   kicker: string;
   title: string;
-  tonsLabel: string;
+  statusNote: string;
   pct: number;
   riskTag: string;
   riskClass: string;
@@ -18,39 +18,39 @@ interface StageInfo {
 const STAGES: StageInfo[] = [
   {
     id: "pagi",
-    timeLabel: "09:00 Pagi",
-    kicker: "Tahap 01: Beban Pagi (09:00 WIB)",
-    title: "2.111 Ton Sampah Terkumpul (Ilustrasi 25%)",
-    tonsLabel: "2.111 Ton",
+    timeLabel: "Pagi",
+    kicker: "09.00 WIB · Aktivitas Awal",
+    title: "Beban Mulai Naik dari Pasar & Permukiman",
+    statusNote: "Tahap Awal (25%)",
     pct: 25,
-    riskTag: "NORMAL",
+    riskTag: "TERKENDALI",
     riskClass: "badge-success",
     summary:
-      "Pada jam kerja awal, timbulan dari pasar tradisional dan permukiman padat mulai memenuhi TPS. Ketepatan jendela angkut pagi bersama 12.881 tenaga PJLP menjaga antrean tidak meluap ke badan jalan.",
+      "Sampah pasar dan rumah tangga mulai masuk ke TPS. Pengangkutan pagi yang terjadwal mencegah tumpukan meluber ke pinggir jalan.",
   },
   {
     id: "siang",
-    timeLabel: "15:00 Siang",
-    kicker: "Tahap 02: Puncak Siang (15:00 WIB)",
-    title: "4.645 Ton Sampah Terkumpul (Ilustrasi 55%)",
-    tonsLabel: "4.645 Ton",
+    timeLabel: "Siang",
+    kicker: "15.00 WIB · Jam Padat Lalu Lintas",
+    title: "Armada Bertemu Kemacetan Menuju TPST",
+    statusNote: "Beban Menengah (55%)",
     pct: 55,
-    riskTag: "WASPADA",
+    riskTag: "RAWAN ANTRE",
     riskClass: "badge-warning",
     summary:
-      "Pengiriman 1.600–1.700 unit armada campuran (dump truck, compactor, arm roll) menuju fasilitas pengolahan & TPST Bantargebang bertemu kepadatan lalu lintas siang. Penurunan ritase cepat memicu defisit lokal.",
+      "Jika semua truk dikirim bersamaan di jam padat, antrean cepat terbentuk dan jumlah perjalanan (ritase) per truk menurun.",
   },
   {
     id: "malam",
-    timeLabel: "23:59 Akhir Hari",
-    kicker: "Tahap 03: Akhir Hari (23:59 WIB)",
-    title: "8.445,6 Ton Baseline Harian (Referensi DLH DKI)",
-    tonsLabel: "8.445,6 Ton",
+    timeLabel: "Malam",
+    kicker: "23.59 WIB · Antisipasi Besok",
+    title: "Kosongkan Lebih Awal Sebelum Hujan atau Acara",
+    statusNote: "Puncak Harian (95%)",
     pct: 95,
-    riskTag: "KRITIS JIKA HUJAN",
+    riskTag: "SIAGA H-1",
     riskClass: "badge-critical",
     summary:
-      "Saat hujan lebat atau event besar diprediksi terjadi keesokan hari, sistem memakai batas atas P90 dan menandai saran angkut lebih awal agar TPS dikosongkan sebelum lonjakan.",
+      "Saat besok diprediksi hujan deras atau ada acara besar, Aeterna AI menyarankan pengosongan TPS sejak malam hari agar besok tidak kewalahan.",
   },
 ];
 
@@ -71,20 +71,21 @@ export default function HomeAccumulationInteractive() {
         }}
       >
         <div>
+          <span className="page-kicker">Visualisasi Ritme Harian</span>
           <h2
             id="accumulation-heading"
-            style={{ fontSize: 17.5, fontWeight: 700, color: "var(--text-heading)", margin: 0 }}
+            style={{ fontSize: 18, fontWeight: 700, color: "var(--text-heading)", margin: 0 }}
           >
-            Ilustrasi Siklus Beban Harian TPS Jakarta
+            Kenapa Pembagian Jam Angkut Pagi, Siang, dan Malam Sangat Berpengaruh?
           </h2>
           <p style={{ fontSize: 13, color: "var(--text-secondary)", margin: "4px 0 0" }}>
-            Gambaran skematis pengaruh jendela waktu angkut dan ritase terhadap akumulasi harian (basis referensi DLH DKI 8.445,6 T/hari · ±3,08 jt T/tahun).
+            Pilih waktu di sebelah kanan untuk melihat ilustrasi perubahan beban TPS sepanjang hari.
           </p>
         </div>
 
         <div
           role="tablist"
-          aria-label="Pilih tahap waktu harian"
+          aria-label="Pilih waktu harian"
           className="grid grid-cols-3 gap-2 w-full sm:w-auto"
         >
           {STAGES.map((stage, idx) => {
@@ -106,18 +107,18 @@ export default function HomeAccumulationInteractive() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.35fr] gap-4 items-stretch">
-        {/* Panel Meter Ilustratif */}
+        {/* Panel Visual Meter */}
         <div className="card flex flex-col justify-between gap-4 h-full">
           <div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 14 }}>
               <span style={{ fontSize: 11.5, fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                Indikator Akumulasi (Ilustrasi)
+                Ilustrasi Kepadatan TPS
               </span>
               <span className={`badge ${current.riskClass}`}>{current.riskTag}</span>
             </div>
 
-            <div className="tabular-nums" style={{ fontSize: 32, fontWeight: 700, color: "var(--text-heading)", lineHeight: 1.15 }}>
-              {current.tonsLabel}
+            <div style={{ fontSize: 24, fontWeight: 700, color: "var(--text-heading)", lineHeight: 1.2 }}>
+              {current.statusNote}
             </div>
             <div style={{ fontSize: 12.5, color: "var(--text-secondary)", marginTop: 4 }}>
               {current.kicker}
@@ -127,7 +128,7 @@ export default function HomeAccumulationInteractive() {
               aria-hidden="true"
               style={{
                 marginTop: 18,
-                height: 12,
+                height: 14,
                 background: "var(--bg-input)",
                 borderRadius: "var(--radius-full)",
                 border: "1px solid var(--border-primary)",
@@ -150,9 +151,9 @@ export default function HomeAccumulationInteractive() {
             </div>
 
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "var(--text-muted)", marginTop: 6 }}>
-              <span>09:00 (25%)</span>
-              <span>15:00 (55%)</span>
-              <span>23:59 (95%)</span>
+              <span>Pagi (Ringan)</span>
+              <span>Siang (Padat)</span>
+              <span>Malam (Siaga H-1)</span>
             </div>
           </div>
 
@@ -163,7 +164,7 @@ export default function HomeAccumulationInteractive() {
                 borderRadius: "var(--radius-md)",
                 background: "var(--bg-input)",
                 border: "1px solid var(--border-primary)",
-                fontSize: 12.5,
+                fontSize: 13,
                 color: "var(--text-secondary)",
                 lineHeight: 1.55,
               }}
@@ -171,12 +172,12 @@ export default function HomeAccumulationInteractive() {
               {current.summary}
             </div>
             <Link href="/dashboard?skenario=hujan_lebat" className="btn btn-primary w-full">
-              Simulasikan Antisipasi Hujan Lebat di Dasbor
+              Lihat Simulasi Antisipasi Hujan di Dasbor
             </Link>
           </div>
         </div>
 
-        {/* Kartu Penjelasan Operasional (3 Baris Sama Tinggi) */}
+        {/* 3 Kartu Tahap Waktu */}
         <div className="grid grid-cols-1 gap-3 h-full">
           {STAGES.map((stage, idx) => {
             const active = idx === selectedIdx;
@@ -203,9 +204,7 @@ export default function HomeAccumulationInteractive() {
                   <span style={{ fontSize: 11.5, fontWeight: 700, color: active ? "var(--accent-green)" : "var(--text-muted)" }}>
                     {stage.kicker}
                   </span>
-                  <span className="tabular-nums" style={{ fontSize: 13, fontWeight: 700, color: "var(--text-heading)" }}>
-                    {stage.tonsLabel}
-                  </span>
+                  <span className={`badge ${stage.riskClass}`}>{stage.riskTag}</span>
                 </div>
                 <div style={{ fontSize: 14.5, fontWeight: 700, color: "var(--text-heading)", marginTop: 4 }}>
                   {stage.title}

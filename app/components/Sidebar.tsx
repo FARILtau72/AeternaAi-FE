@@ -127,14 +127,14 @@ export default function Sidebar() {
             padding: "10px 12px",
           }}
         >
-          <div style={{ fontSize: 10.5, fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 }}>
-            Basis Referensi DLH DKI
+          <div style={{ fontSize: 10.5, fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 3 }}>
+            Cakupan Prototipe
           </div>
-          <div className="tabular-nums" style={{ fontSize: 12.5, fontWeight: 700, color: "var(--text-heading)" }}>
-            8.445,6 T/hari
+          <div style={{ fontSize: 12.5, fontWeight: 700, color: "var(--text-heading)" }}>
+            DKI Jakarta · 44 Kec.
           </div>
-          <div className="tabular-nums" style={{ fontSize: 11.5, color: "var(--text-secondary)", marginTop: 2 }}>
-            1.650 truk · 12.881 PJLP
+          <div style={{ fontSize: 11.5, color: "var(--text-secondary)", marginTop: 2 }}>
+            Simulasi terkalibrasi DLH
           </div>
         </div>
 
