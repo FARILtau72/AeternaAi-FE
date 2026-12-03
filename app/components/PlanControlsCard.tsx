@@ -200,7 +200,7 @@ export default function PlanControlsCard({
           </div>
 
           <div className="form-field">
-            <label htmlFor="plan-ritase" className="form-label">Ritase / Truk / Hari</label>
+            <label htmlFor="plan-ritase" className="form-label">Ritase / Truk / Hr (Default Konservatif 1)</label>
             <input
               id="plan-ritase"
               type="number"

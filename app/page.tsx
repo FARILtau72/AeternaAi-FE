@@ -48,7 +48,7 @@ const COMPARISON_ROWS = [
     aspect: "Saat satu wilayah kekurangan truk",
     manual: "Sewa mendadak atau lembur kru",
     generic: "Tidak ada saran tindakan",
-    aeterna: "Saran relokasi truk & simulasi tambah ritase 1-klik",
+    aeterna: "Simulasi relokasi truk & uji tambah ritase 1-klik",
   },
   {
     aspect: "Mengirim tugas ke koordinator lapangan",
@@ -98,7 +98,7 @@ export default function HomePage() {
         >
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
             <div>
-              <span className="page-kicker">Perencana Armada Kebersihan Berbasis AI</span>
+              <span className="page-kicker">Prototipe Perencana Armada Kebersihan Berbasis AI</span>
               <h1
                 style={{
                   fontSize: "clamp(28px, 3.6vw, 40px)",
@@ -109,10 +109,10 @@ export default function HomePage() {
                   margin: "6px 0 14px",
                 }}
               >
-                Cegah truk sampah mengantre dan TPS meluap sebelum terjadi.
+                Bantu cegah truk sampah mengantre dan TPS meluap sebelum terjadi.
               </h1>
               <p style={{ fontSize: 15, color: "var(--text-secondary)", lineHeight: 1.7, margin: 0, maxWidth: 560 }}>
-                Aeterna AI membantu pengelola kawasan, kontraktor kebersihan, dan pengelola kota menyiapkan jumlah truk, pembagian jam angkut, serta relokasi armada sebelum hujan deras atau acara ramai datang.
+                Aeterna AI (prototipe simulasi berbasis angka publik DKI Jakarta) membantu pengelola kawasan, kontraktor kebersihan, dan pengelola kota mensimulasikan kebutuhan truk, pembagian shift angkut, serta skenario relokasi armada sebelum hujan deras atau acara ramai datang.
               </p>
             </div>
 
@@ -176,7 +176,7 @@ export default function HomePage() {
               Pengamatan awal di sekitar TPST Bantargebang (±300 truk, akses dibatasi)
             </h2>
             <p style={{ fontSize: 13.5, color: "var(--text-secondary)", lineHeight: 1.65, margin: 0 }}>
-              Dari pengamatan awal di sekitar kawasan TPST Bantargebang serta percakapan singkat di sekitar lokasi, terlihat bahwa jadwal angkut yang statis tidak cukup menghadapi perubahan beban harian.
+              Dari pengamatan awal di sekitar kawasan TPST Bantargebang (estimasi visual ±300 truk, akses area operasional dibatasi) serta percakapan singkat di sekitar lokasi, terlihat bahwa jadwal angkut statis belum cukup menghadapi lonjakan harian. Catatan ini menjadi konteks awal lapangan, bukan validasi formal.
             </p>
           </div>
 
@@ -299,21 +299,21 @@ export default function HomePage() {
           {/* Alur Tahap Rencana Bisnis (Typographic Strip Tanpa Kotak) */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6" style={{ marginTop: 24 }}>
             <div>
-              <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text-heading)" }}>01 · Uji Coba Terbatas B2B</div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text-heading)" }}>01 · Uji Coba Terbatas B2B (Belum Ada MoU)</div>
               <p style={{ fontSize: 12.5, color: "var(--text-secondary)", margin: "4px 0 0", lineHeight: 1.55 }}>
-                Mengajukan validasi fitur kepada calon mitra pengelola kawasan dan kontraktor swasta.
+                Mengajukan validasi fitur kepada calon mitra pengelola kawasan dan kontraktor swasta yang menanggung biaya BBM dan lembur.
               </p>
             </div>
             <div>
               <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text-heading)" }}>02 · Kalibrasi Data Aktual</div>
               <p style={{ fontSize: 12.5, color: "var(--text-secondary)", margin: "4px 0 0", lineHeight: 1.55 }}>
-                Menghubungkan catatan timbangan harian selama 4–8 minggu dari lokasi uji coba.
+                Bila disetujui, menghubungkan catatan jembatan timbang harian selama 4-8 minggu untuk mengkalibrasi ulang kuantil P90.
               </p>
             </div>
             <div>
-              <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text-heading)" }}>03 · Penjajakan Skala Kota</div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text-heading)" }}>03 · Penjajakan B2G &amp; Netra Runtime</div>
               <p style={{ fontSize: 12.5, color: "var(--text-secondary)", margin: "4px 0 0", lineHeight: 1.55 }}>
-                Menyiapkan integrasi lintas kecamatan untuk kebutuhan pengelola kebersihan kota (B2G).
+                Menjajaki integrasi skala kota (B2G) serta menguji inferensi pada lingkungan Netra Runtime sebagai langkah lanjutan.
               </p>
             </div>
           </div>

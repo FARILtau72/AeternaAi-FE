@@ -133,8 +133,22 @@ export default function Sidebar() {
             DKI Jakarta · 44 Kec.
           </div>
           <div style={{ fontSize: 11.5, color: "var(--text-secondary)", marginTop: 2 }}>
-            Simulasi (data publik DLH)
+            PoC Simulasi (data publik DLH)
           </div>
+          <Link
+            href="/transparency"
+            prefetch={false}
+            style={{
+              display: "inline-block",
+              marginTop: 6,
+              fontSize: 11.5,
+              fontWeight: 600,
+              color: "var(--accent-green)",
+              textDecoration: "none",
+            }}
+          >
+            Transparansi &amp; Asumsi →
+          </Link>
         </div>
 
         <button

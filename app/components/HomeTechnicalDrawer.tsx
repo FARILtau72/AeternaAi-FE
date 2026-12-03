@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Building2, ChevronDown, ChevronUp, FileCheck2, ShieldAlert } from "lucide-react";
 import HomeLiveStatus from "@/app/components/HomeLiveStatus";
 import { DLH_OPERATIONAL_REFERENCE, REGIONAL_DLH_REFERENCE } from "@/app/lib/kecamatan-registry";
@@ -46,15 +47,20 @@ export default function HomeTechnicalDrawer() {
           </div>
         </div>
 
-        <button
-          type="button"
-          className="btn btn-sm"
-          aria-expanded={open}
-          onClick={() => setOpen((prev) => !prev)}
-        >
-          {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-          {open ? "Tutup Detail Teknis" : "Lihat Detail Teknis"}
-        </button>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <Link href="/transparency" className="btn btn-sm">
+            Halaman Transparansi
+          </Link>
+          <button
+            type="button"
+            className="btn btn-sm"
+            aria-expanded={open}
+            onClick={() => setOpen((prev) => !prev)}
+          >
+            {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+            {open ? "Tutup Detail Teknis" : "Lihat Detail Teknis"}
+          </button>
+        </div>
       </div>
 
       {open && (
@@ -116,7 +122,7 @@ export default function HomeTechnicalDrawer() {
           <div>
             <h3 style={{ fontSize: 14, fontWeight: 700, color: "var(--text-heading)", margin: "0 0 10px", display: "flex", alignItems: "center", gap: 7 }}>
               <FileCheck2 size={15} style={{ color: "var(--accent-green)" }} />
-              Ringkasan Hasil Uji Model pada Data Simulasi (Jul–Des 2025, n=8.096)
+              Ringkasan Hasil Uji Model pada Data Simulasi, Bukan Data Lapangan (Jul-Des 2025, n=8.096)
             </h3>
             <div className="table-scroll">
               <table className="data-table">
@@ -145,8 +151,18 @@ export default function HomeTechnicalDrawer() {
               </table>
             </div>
             <p style={{ fontSize: 12, color: "var(--text-muted)", margin: "8px 0 0", lineHeight: 1.55 }}>
-              Kebutuhan truk wilayah berisiko memakai batas atas P90 (cakupan 86,81% pada hari puncak &gt;400 T). Seluruh metrik berlaku hanya pada data simulasi mandiri dan siap dikalibrasi ulang saat uji coba dengan catatan jembatan timbang aktual.
+              Kebutuhan truk wilayah berisiko memakai batas atas P90 (cakupan empiris 86,81% pada hari puncak &gt;400 T di data simulasi).
+              Seluruh metrik dievaluasi pada data simulasi mandiri (bukan data lapangan aktual) dan siap dikalibrasi ulang memakai catatan jembatan timbang aktual saat uji coba B2B/B2G.
             </p>
+          </div>
+
+          <div style={{ fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.65 }}>
+            <strong style={{ color: "var(--text-heading)", display: "block", marginBottom: 4 }}>
+              Keterbatasan dan Asumsi Utama:
+            </strong>
+            <div>1. Status prototipe (PoC interaktif): angka 8.445,6 T/hr berasal dari Rekap Publik 2021/2022 (perkiraan kota 2025 dapat lebih tinggi ~8.929-10.400 T/hr), sedangkan deret harian 44 kecamatan disimulasikan mandiri.</div>
+            <div>2. Default 6 T x 1 rit/hari merupakan baseline konservatif kondisi antrean padat (tidak dikunci; dapat diubah ke 1,5-2,0+ rit/hr di Dasbor).</div>
+            <div>3. Pengujian Netra Runtime dan integrasi GPS/jembatan timbang nyata berstatus rencana lanjutan; belum ada MoU/pilot dengan mitra mana pun saat ini.</div>
           </div>
         </div>
       )}

@@ -130,6 +130,7 @@ export default function RencanaOperasionalPanel({
   const [cityFilter, setCityFilter] = useState<string>("SEMUA");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [actionTab, setActionTab] = useState<"defisit" | "h1">("defisit");
+  const [showFormulaDetail, setShowFormulaDetail] = useState<boolean>(false);
 
   const executePlan = useCallback(async (targetForm: PlanFormState) => {
     setIsLoading(true);
@@ -263,6 +264,27 @@ export default function RencanaOperasionalPanel({
   const earlyPickupRows = useMemo(() => {
     return (planData?.rencana_harian || []).filter((r) => r.perlu_angkut_awal);
   }, [planData]);
+
+  const whiteBoxStats = useMemo(() => {
+    const rows: PlanRowItem[] = planData?.rencana_harian || [];
+    let p90Count = 0;
+    let p50Count = 0;
+    let trucks10 = 0;
+    let trucks15 = 0;
+    let trucks20 = 0;
+    const capTon = Math.max(0.5, Number(form.kapasitas_truk_ton) || 6);
+
+    for (const r of rows) {
+      const isP90 = String(r.basis_perhitungan_truk || "").toUpperCase().includes("P90");
+      if (isP90) p90Count += 1;
+      else p50Count += 1;
+      const basisVol = isP90 ? Number(r.prediksi_p90_ton || 0) : Number(r.prediksi_p50_ton || 0);
+      trucks10 += Math.max(1, Math.ceil(basisVol / (capTon * 1.0)));
+      trucks15 += Math.max(1, Math.ceil(basisVol / (capTon * 1.5)));
+      trucks20 += Math.max(1, Math.ceil(basisVol / (capTon * 2.0)));
+    }
+    return { totalRows: rows.length, p90Count, p50Count, trucks10, trucks15, trucks20 };
+  }, [planData, form.kapasitas_truk_ton]);
 
   const handleFocusKecamatanInTable = (kecName: string) => {
     setSearchQuery(kecName);
@@ -441,15 +463,23 @@ export default function RencanaOperasionalPanel({
               <div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13.5, fontWeight: 700, color: "var(--text-heading)" }}>
                   <SlidersHorizontal size={15} style={{ color: "var(--accent-green)" }} />
-                  Simulator Cepat Mitigasi Defisit (What-If Real-Time)
+                  Simulator Cepat Mitigasi Defisit &amp; Transparansi Rumus (What-If Real-Time)
                 </div>
                 <p className="tabular-nums" style={{ fontSize: 12, color: "var(--text-secondary)", margin: "3px 0 0" }}>
                   Kapasitas aktif: <strong>{form.kapasitas_truk_ton} T × {form.ritase_per_truk_per_hari} rit = {dailyEffectiveTonPerTruck.toFixed(1)} T/truk/hr</strong>{" "}
-                  · Armada: <strong>{form.armada_tersedia_global.toLocaleString("id-ID")} unit</strong>. Uji skenario solusi antrean secara instan:
+                  (baseline konservatif antrean padat, bebas diubah) · Armada: <strong>{form.armada_tersedia_global.toLocaleString("id-ID")} unit</strong>.
                 </p>
               </div>
 
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                <button
+                  type="button"
+                  className={`btn btn-sm ${showFormulaDetail ? "btn-primary" : ""}`}
+                  aria-expanded={showFormulaDetail}
+                  onClick={() => setShowFormulaDetail((prev) => !prev)}
+                >
+                  <Info size={13} /> {showFormulaDetail ? "Tutup Rumus P90" : "Lihat Rumus P50/P90"}
+                </button>
                 <button
                   type="button"
                   className={`btn btn-sm ${form.ritase_per_truk_per_hari === 1.5 ? "btn-primary" : ""}`}
@@ -481,14 +511,63 @@ export default function RencanaOperasionalPanel({
                   onClick={() =>
                     applyQuickWhatIf(
                       { kapasitas_truk_ton: 6, ritase_per_truk_per_hari: 1, armada_tersedia_global: 1650 },
-                      "Reset ke Basis DLH (6T × 1 rit · 1.650 unit)"
+                      "Reset ke Baseline Konservatif (6T × 1 rit · 1.650 unit)"
                     )
                   }
                 >
-                  <RotateCcw size={13} /> Reset Basis DLH
+                  <RotateCcw size={13} /> Reset Baseline
                 </button>
               </div>
             </div>
+
+            {showFormulaDetail && ringkasan && (
+              <div
+                style={{
+                  marginTop: 14,
+                  paddingTop: 14,
+                  borderTop: "1px solid var(--border-primary)",
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
+                  gap: 14,
+                  fontSize: 12.5,
+                  color: "var(--text-secondary)",
+                  lineHeight: 1.6,
+                }}
+              >
+                <div>
+                  <div style={{ fontWeight: 700, color: "var(--text-heading)", marginBottom: 4 }}>
+                    Cara Menurunkan Angka Truk ({ringkasan.total_truk_hari_dibutuhkan.toLocaleString("id-ID")} Truk-Hari)
+                  </div>
+                  <div>
+                    Dari {whiteBoxStats.totalRows.toLocaleString("id-ID")} baris kecamatan-hari: <strong>{whiteBoxStats.p90Count.toLocaleString("id-ID")} baris</strong> memakai{" "}
+                    <strong>P90</strong> (P90 &gt; 1,12x normal, hujan &gt;= 20 mm, event aktif, atau armada 0), dan <strong>{whiteBoxStats.p50Count.toLocaleString("id-ID")} baris</strong> memakai <strong>P50</strong>.
+                  </div>
+                  <div style={{ marginTop: 4, fontFamily: "var(--font-mono)", fontSize: 11.5, color: "var(--text-primary)" }}>
+                    Truk = ceil(Basis_P50_atau_P90 / ({form.kapasitas_truk_ton} T x {form.ritase_per_truk_per_hari} rit))
+                  </div>
+                </div>
+
+                <div>
+                  <div style={{ fontWeight: 700, color: "var(--text-heading)", marginBottom: 4 }}>
+                    Sensitivitas Ritase vs Armada ({ringkasan.total_truk_hari_tersedia.toLocaleString("id-ID")} Truk-Hari)
+                  </div>
+                  <div className="tabular-nums" style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+                    <span>
+                      1,0 rit/hr ({(form.kapasitas_truk_ton * 1.0).toFixed(1)} T/truk): <strong>{whiteBoxStats.trucks10.toLocaleString("id-ID")}</strong> butuh{" "}
+                      ({ringkasan.total_truk_hari_tersedia - whiteBoxStats.trucks10 >= 0 ? `Surplus +${(ringkasan.total_truk_hari_tersedia - whiteBoxStats.trucks10).toLocaleString("id-ID")}` : `Defisit ${Math.abs(ringkasan.total_truk_hari_tersedia - whiteBoxStats.trucks10).toLocaleString("id-ID")}`})
+                    </span>
+                    <span>
+                      1,5 rit/hr ({(form.kapasitas_truk_ton * 1.5).toFixed(1)} T/truk): <strong>{whiteBoxStats.trucks15.toLocaleString("id-ID")}</strong> butuh{" "}
+                      ({ringkasan.total_truk_hari_tersedia - whiteBoxStats.trucks15 >= 0 ? `Surplus +${(ringkasan.total_truk_hari_tersedia - whiteBoxStats.trucks15).toLocaleString("id-ID")}` : `Defisit ${Math.abs(ringkasan.total_truk_hari_tersedia - whiteBoxStats.trucks15).toLocaleString("id-ID")}`})
+                    </span>
+                    <span>
+                      2,0 rit/hr ({(form.kapasitas_truk_ton * 2.0).toFixed(1)} T/truk): <strong>{whiteBoxStats.trucks20.toLocaleString("id-ID")}</strong> butuh{" "}
+                      ({ringkasan.total_truk_hari_tersedia - whiteBoxStats.trucks20 >= 0 ? `Surplus +${(ringkasan.total_truk_hari_tersedia - whiteBoxStats.trucks20).toLocaleString("id-ID")}` : `Defisit ${Math.abs(ringkasan.total_truk_hari_tersedia - whiteBoxStats.trucks20).toLocaleString("id-ID")}`})
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
           </section>
 
           {/* FITUR BARU 2: Grafik Tren Harian P10/P50/P90 & Distribusi 6 Wilayah */}
