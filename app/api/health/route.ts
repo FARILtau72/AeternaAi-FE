@@ -37,7 +37,7 @@ export async function GET() {
     backend_error: backendHealth.error ?? null,
     api_url_source: backendConfig.source,
     api_target_host: backendConfig.targetHost,
-    catatan_data: "Data simulasi terkalibrasi, bukan data operasional DLH.",
+    catatan_data: "Basis data wilayah, armada, dan PJLP bersumber dari DLH DKI Jakarta (dlhjakarta); deret harian 44 kecamatan berupa simulasi terkalibrasi.",
   });
 }
 

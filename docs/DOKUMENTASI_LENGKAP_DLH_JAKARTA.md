@@ -2,7 +2,7 @@
 
 **Pembaruan Terakhir:** 3 Desember 2026  
 **Cakupan Sistem:** 6 Wilayah Administrasi / 44 Kecamatan DKI Jakarta (`waste-prediction-api` + `Aeterna-AI`)  
-**Status Data:** Basis distribusi wilayah, armada, dan SDM lapangan mengacu **Data Referensi DLH DKI Jakarta**; deret harian per kecamatan (2024–2025) berupa **data simulasi terkalibrasi** (bukan log timbangan harian aktual TPST/DLH).
+**Sumber & Status Data:** Angka agregat timbulan 6 wilayah (`±3.083.435 ton/tahun` | `±8.445,6 ton/hari`), total armada operasional (`1.600–1.700 unit`), dan SDM lapangan (`12.881 PJLP` / `95,85% SDM DLH`) **bersumber langsung dari data Dinas Lingkungan Hidup (DLH) DKI Jakarta (`dlhjakarta`)**. Adapun deret harian per 44 kecamatan (2024–2025) adalah **hasil disagregasi & simulasi terkalibrasi** dari data resmi DLH DKI Jakarta tersebut (bukan log harian jembatan timbang per kecamatan).
 
 ---
 
@@ -23,7 +23,13 @@
 
 ## 1. Basis Data Referensi Utama DLH DKI Jakarta
 
-Seluruh model prediksi, tabel baseline 44 kecamatan, kalkulasi kebutuhan armada, alokasi SDM, database Prisma SQLite, serta antarmuka web (`waste-prediction-api` dan `Aeterna-AI`) menggunakan tiga pilar angka referensi DLH DKI Jakarta berikut sebagai basis utama:
+Seluruh model prediksi, tabel baseline 44 kecamatan, kalkulasi kebutuhan armada, alokasi SDM, database Prisma SQLite, serta antarmuka web (`waste-prediction-api` dan `Aeterna-AI`) menggunakan tiga pilar angka dari data **DLH DKI Jakarta (`dlhjakarta`)** berikut, lengkap dengan catatan sumber dan tahun rujukannya:
+
+| Pilar Data | Angka Basis | Sumber & Tahun Rujukan | Status Verifikasi |
+| :--- | :--- | :--- | :--- |
+| **Armada Operasional** | **1.600–1.700 unit truk** (default 1.650) | Data DLH DKI Jakarta & pembahasan **Pansus Pengelolaan Sampah DPRD DKI Jakarta (Oktober 2026)** terkait depo parkir & peremajaan armada | Selaras dengan data terkini |
+| **SDM Lapangan (PJLP)** | **12.881 orang** (95,85% SDM DLH) | **Publikasi Statistik Kepegawaian DLH DKI Jakarta (posisi eksisting s.d. Desember 2025)** | Valid dari data resmi DLH DKI |
+| **Distribusi Timbulan 6 Wilayah** | **±3.083.435 ton/tahun** \| **±8.445,6 ton/hari** (44 kec.) | **Rekap timbulan sampah per wilayah DKI Jakarta (rujukan publikasi ~2021/2022)** (`3.083.435 / 365 ≈ 8.447,8 T/hr`; selisih 2,2 T/hr karena pembulatan angka harian per wilayah) | Angka asli rekap wilayah; deret harian 44 kec. disimulasikan & siap dikalibrasi ulang saat pilot |
 
 ### 1.1 Armada Operasional
 * **Total Armada Referensi:** **1.600 – 1.700 unit truk**

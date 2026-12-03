@@ -21,11 +21,11 @@ export function DataHonestyBanner() {
       <ShieldAlert size={17} style={{ color: "var(--accent-orange)", flexShrink: 0, marginTop: 2 }} />
       <div>
         <strong style={{ color: "var(--banner-warn-title)" }}>
-          Basis referensi DLH DKI Jakarta (±8.445,6 T/hari · 1.600–1.700 truk · 12.881 PJLP) + data harian simulasi terkalibrasi.
+          Basis angka bersumber dari data DLH DKI Jakarta (dlhjakarta): ±8.445,6 T/hari · 1.600–1.700 truk · 12.881 PJLP.
         </strong>{" "}
         <span style={{ color: "var(--banner-warn-text)" }}>
-          Distribusi timbulan wilayah, armada, dan SDM memakai referensi DLH DKI Jakarta, sedangkan deret harian 44 kecamatan (2024–2025) adalah data simulasi terkalibrasi (bukan log timbangan aktual harian).
-          Kapasitas efektif per truk, ritase, dan parameter keramaian dapat diubah langsung oleh operator.
+          Distribusi 6 wilayah, armada, dan SDM berasal dari data DLH DKI Jakarta, sedangkan profil harian 44 kecamatan (2024–2025) adalah simulasi terkalibrasi dari basis DLH tersebut (bukan log harian jembatan timbang per kecamatan).
+          Kapasitas efektif truk, ritase, dan parameter keramaian dapat diubah langsung oleh operator.
         </span>
       </div>
     </div>
@@ -51,11 +51,11 @@ export function DataHonestyFooter() {
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <Info size={14} style={{ color: "var(--accent-green)", flexShrink: 0 }} />
         <span>
-          <strong style={{ color: "var(--text-primary)" }}>Aeterna AI</strong>: Data simulasi terkalibrasi DLH, bukan log operasional harian resmi DLH.
+          <strong style={{ color: "var(--text-primary)" }}>Aeterna AI</strong>: Basis angka utama dari data DLH DKI Jakarta (dlhjakarta); deret harian 44 kecamatan berupa simulasi terkalibrasi.
         </span>
       </div>
       <span>
-        Akurasi model dievaluasi pada data simulasi · Siap pilot kalibrasi data timbangan operasional TPST/DLH.
+        Evaluasi model pada data simulasi terkalibrasi DLH · Siap pilot kalibrasi log timbangan harian nyata.
       </span>
     </footer>
   );

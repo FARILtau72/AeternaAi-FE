@@ -69,7 +69,7 @@ export default function HomeTechnicalDrawer() {
               Transparansi Data &amp; Detail Teknis (Untuk Juri &amp; Tim Operasional)
             </h2>
             <p style={{ fontSize: 12.5, color: "var(--text-secondary)", margin: "3px 0 0", lineHeight: 1.5 }}>
-              Prototipe ini menggunakan profil referensi DLH DKI Jakarta dan data harian simulasi terkalibrasi (bukan log timbangan aktual). Buka panel ini jika ingin melihat tabel wilayah, angka evaluasi model, dan status server.
+              Basis angka wilayah, armada, dan SDM bersumber dari data DLH DKI Jakarta (dlhjakarta), sedangkan deret harian per 44 kecamatan berupa simulasi terkalibrasi (menunggu log timbangan harian nyata pada tahap pilot). Buka panel ini untuk melihat tabel wilayah, hasil uji model, dan status server.
             </p>
           </div>
         </div>
@@ -93,6 +93,26 @@ export default function HomeTechnicalDrawer() {
               Status Koneksi Mesin AI &amp; Basis Data
             </div>
             <HomeLiveStatus />
+          </div>
+
+          {/* Ringkasan Sumber & Tahun Rujukan Data DLH */}
+          <div
+            style={{
+              background: "var(--bg-input)",
+              border: "1px solid var(--border-primary)",
+              borderRadius: "var(--radius-md)",
+              padding: "12px 14px",
+              fontSize: 12,
+              color: "var(--text-secondary)",
+              lineHeight: 1.6,
+            }}
+          >
+            <strong style={{ color: "var(--text-heading)", display: "block", marginBottom: 4 }}>
+              Verifikasi Sumber &amp; Tahun Data DLH DKI Jakarta (dlhjakarta):
+            </strong>
+            <div>• <strong>Armada (1.600–1.700 unit):</strong> Selaras data DLH DKI &amp; pembahasan Pansus Pengelolaan Sampah DPRD DKI Jakarta (Oktober 2026).</div>
+            <div>• <strong>SDM Lapangan (12.881 PJLP / 95,85%):</strong> Statistik kepegawaian DLH DKI Jakarta (posisi eksisting s.d. Desember 2025).</div>
+            <div>• <strong>Timbulan 6 Wilayah (3.083.435 T/thn · 8.445,6 T/hr):</strong> Rekap asli per wilayah DKI (rujukan publikasi ~2021/2022; 44 kecamatan). Profil harian per kecamatan (2024–2025) berupa simulasi terkalibrasi yang siap diperbarui dengan log jembatan timbang terbaru saat pilot.</div>
           </div>
 
           {/* Tabel 6 Wilayah DLH */}
