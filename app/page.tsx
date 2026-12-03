@@ -189,20 +189,20 @@ export default function HomePage() {
           <HomeBeforeAfterVisual />
         </section>
 
-        {/* 2. KENAPA MASALAH INI NYATA? (Observasi Lapangan TPST Bantargebang) */}
+        {/* 2. KENAPA MASALAH INI NYATA? (Pengamatan Awal di Sekitar TPST Bantargebang) */}
         <section aria-labelledby="masalah-heading" className="card">
           <div className="card-header" style={{ marginBottom: 14 }}>
             <div>
               <span className="page-kicker">Latar Belakang Masalah Nyata</span>
               <h2 id="masalah-heading" style={{ fontSize: 19, fontWeight: 700, color: "var(--text-heading)", margin: 0, display: "flex", alignItems: "center", gap: 8 }}>
                 <MapPinned size={18} style={{ color: "var(--accent-green)" }} />
-                Tiga Masalah yang Kami Temukan Langsung di TPST Bantargebang
+                Pengamatan Awal di Sekitar TPST Bantargebang (±300 Truk, Akses Dibatasi)
               </h2>
               <p style={{ fontSize: 13, color: "var(--text-secondary)", margin: "4px 0 0" }}>
-                Berdasarkan observasi lapangan dan wawancara singkat di lokasi, pengelolaan sampah belum cukup hanya mengandalkan jadwal tetap.
+                Pengamatan awal dilakukan di sekitar kawasan TPST Bantargebang (terpantau sekitar 300 truk; akses ke dalam area operasional dibatasi). Tiga kendala utama yang muncul saat itu menjadi fokus solusi Aeterna AI.
               </p>
             </div>
-            <span className="badge badge-success">Validasi Lapangan</span>
+            <span className="badge badge-neutral">Pengamatan Awal</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">

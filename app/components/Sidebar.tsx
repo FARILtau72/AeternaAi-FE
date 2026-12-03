@@ -133,7 +133,7 @@ export default function Sidebar() {
             DKI Jakarta · 44 Kec.
           </div>
           <div style={{ fontSize: 11.5, color: "var(--text-secondary)", marginTop: 2 }}>
-            Simulasi terkalibrasi DLH
+            Simulasi (data publik DLH)
           </div>
         </div>
 

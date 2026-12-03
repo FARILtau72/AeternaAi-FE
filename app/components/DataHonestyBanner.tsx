@@ -21,10 +21,10 @@ export function DataHonestyBanner() {
       <ShieldAlert size={17} style={{ color: "var(--accent-orange)", flexShrink: 0, marginTop: 2 }} />
       <div>
         <strong style={{ color: "var(--banner-warn-title)" }}>
-          Basis angka bersumber dari data DLH DKI Jakarta (dlhjakarta): ±8.445,6 T/hari · 1.600–1.700 truk · 12.881 PJLP.
+          Angka acuan berasal dari data publik DLH DKI Jakarta (Rekap Publik Timbulan Wilayah 2021/2022, Publikasi Statistik Kepegawaian DLH Des 2025, &amp; paparan publik Pansus DPRD DKI Okt 2026).
         </strong>{" "}
         <span style={{ color: "var(--banner-warn-text)" }}>
-          Distribusi 6 wilayah, armada, dan SDM berasal dari data DLH DKI Jakarta, sedangkan profil harian 44 kecamatan (2024–2025) adalah simulasi terkalibrasi dari basis DLH tersebut (bukan log harian jembatan timbang per kecamatan).
+          DLH tidak memberikan dataset internal; deret harian 44 kecamatan (2024–2025) adalah dataset simulasi yang kami susun mengikuti angka agregat publik tersebut (bukan log harian jembatan timbang).
           Kapasitas efektif truk, ritase, dan parameter keramaian dapat diubah langsung oleh operator.
         </span>
       </div>
@@ -51,11 +51,11 @@ export function DataHonestyFooter() {
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <Info size={14} style={{ color: "var(--accent-green)", flexShrink: 0 }} />
         <span>
-          <strong style={{ color: "var(--text-primary)" }}>Aeterna AI</strong>: Basis angka utama dari data DLH DKI Jakarta (dlhjakarta); deret harian 44 kecamatan berupa simulasi terkalibrasi.
+          <strong style={{ color: "var(--text-primary)" }}>Aeterna AI</strong>: Angka agregat dari data publik DLH DKI Jakarta; deret harian 44 kecamatan berupa simulasi mandiri (bukan dataset internal DLH).
         </span>
       </div>
       <span>
-        Evaluasi model pada data simulasi terkalibrasi DLH · Siap pilot kalibrasi log timbangan harian nyata.
+        Evaluasi model berlaku pada data simulasi · Belum ada MoU/kesepakatan pilot saat ini.
       </span>
     </footer>
   );

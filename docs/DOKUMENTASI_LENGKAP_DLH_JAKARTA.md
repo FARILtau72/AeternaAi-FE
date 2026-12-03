@@ -2,7 +2,7 @@
 
 **Pembaruan Terakhir:** 3 Desember 2026  
 **Cakupan Sistem:** 6 Wilayah Administrasi / 44 Kecamatan DKI Jakarta (`waste-prediction-api` + `Aeterna-AI`)  
-**Sumber & Status Data:** Angka agregat timbulan 6 wilayah (`±3.083.435 ton/tahun` | `±8.445,6 ton/hari`), total armada operasional (`1.600–1.700 unit`), dan SDM lapangan (`12.881 PJLP` / `95,85% SDM DLH`) **bersumber langsung dari data Dinas Lingkungan Hidup (DLH) DKI Jakarta (`dlhjakarta`)**. Adapun deret harian per 44 kecamatan (2024–2025) adalah **hasil disagregasi & simulasi terkalibrasi** dari data resmi DLH DKI Jakarta tersebut (bukan log harian jembatan timbang per kecamatan).
+**Sumber & Status Data:** Angka agregat timbulan 6 wilayah (`±3.083.435 ton/tahun` | `±8.445,6 ton/hari`), total armada operasional (`1.600–1.700 unit`), dan SDM lapangan (`12.881 PJLP` / `95,85% SDM DLH`) diambil dari **data publik DLH DKI Jakarta** (*Rekap Publik Timbulan Wilayah DKI 2021/2022*, *Publikasi Statistik Kepegawaian DLH DKI Des 2025*, dan *paparan publik Pansus Pengelolaan Sampah DPRD DKI Okt 2026*). **DLH tidak memberikan dataset internal kepada tim;** deret harian per 44 kecamatan (2024–2025) adalah **dataset simulasi mandiri** yang disusun mengikuti angka agregat publik tersebut.
 
 ---
 
@@ -294,9 +294,9 @@ Buka `http://localhost:3000` (pastikan `.env` mengarah ke `API_URL="http://127.0
 
 ## 10. Validasi Lapangan, Kejujuran Data, & Rencana Pilot
 
-1. **Hasil Validasi Masalah Lapangan (TPST Bantargebang):**
-   * Tim telah melakukan **observasi lapangan dan wawancara kualitatif singkat di kawasan TPST Bantargebang** yang mengonfirmasi 3 *pain point* utama: **(a) penumpukan/antrean truk sampah**, **(b) volume sampah yang semakin meningkat**, dan **(c) timbulan sampah yang tidak terprediksi dengan baik**.
-   * Uji coba fitur (*solution validation*) belum dipaparkan di lokasi TPST karena ketatnya prosedur perizinan fasilitas operasional; tahap ini disiapkan untuk pilot terizin pada segmen **B2B (pengelola kawasan mandiri, *venue* acara, kontraktor angkut swasta)** dan **B2G (Suku Dinas LH DKI Jakarta)**.
+1. **Pengamatan Awal di Sekitar TPST Bantargebang:**
+   * Tim telah melakukan **pengamatan awal di sekitar TPST Bantargebang (±300 truk, akses ke dalam area operasional dibatasi)** disertai percakapan singkat di sekitar lokasi, yang menyoroti 3 kendala utama: **(a) penumpukan/antrean truk sampah**, **(b) volume sampah yang semakin meningkat**, dan **(c) timbulan sampah yang sulit diprediksi**.
+   * Tim tidak melakukan penelitian di dalam fasilitas TPST, dan saat ini **belum ada kesepakatan/MoU pilot apa pun yang ditandatangani**; tahap *solution validation* merupakan target rencana langkah berikutnya (*next step*) untuk diajukan ke calon mitra segmen **B2B (pengelola kawasan mandiri, *venue* acara, kontraktor angkut swasta)** dan **B2G (Suku Dinas LH DKI Jakarta)**.
 2. **Batas Pemisahan Data Referensi vs Simulasi:**
    * Angka **wilayah (`8.445,6 T/hari` / `3.083.435 T/tahun`), armada (`1.600–1.700 unit`), dan SDM PJLP (`12.881 orang`, `95,85%`)** merupakan basis data referensi DLH DKI Jakarta.
    * Deret waktu harian per kecamatan 2024–2025 adalah **data simulasi terkalibrasi**; seluruh metrik (`MAE 11,90 T`, `R² 97,07%`, cakupan `81,93%`) berlaku hanya pada data simulasi dan bukan jaminan akurasi lapangan.

@@ -37,7 +37,7 @@ export async function GET() {
     backend_error: backendHealth.error ?? null,
     api_url_source: backendConfig.source,
     api_target_host: backendConfig.targetHost,
-    catatan_data: "Basis data wilayah, armada, dan PJLP bersumber dari DLH DKI Jakarta (dlhjakarta); deret harian 44 kecamatan berupa simulasi terkalibrasi.",
+    catatan_data: "Angka agregat dari data publik DLH DKI Jakarta (Rekap Wilayah 2021/2022, Statistik Kepegawaian Des 2025, paparan Pansus DPRD Okt 2026); DLH tidak memberikan dataset internal, deret harian 44 kecamatan berupa simulasi mandiri.",
   });
 }
 
