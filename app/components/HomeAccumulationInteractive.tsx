@@ -19,8 +19,8 @@ const STAGES: StageInfo[] = [
   {
     id: "pagi",
     timeLabel: "Pagi",
-    kicker: "09.00 WIB · Aktivitas Awal",
-    title: "Beban Mulai Naik dari Pasar & Permukiman",
+    kicker: "09.00 WIB",
+    title: "Beban mulai naik dari pasar dan permukiman",
     statusNote: "Tahap Awal (25%)",
     pct: 25,
     riskTag: "TERKENDALI",
@@ -31,20 +31,20 @@ const STAGES: StageInfo[] = [
   {
     id: "siang",
     timeLabel: "Siang",
-    kicker: "15.00 WIB · Jam Padat Lalu Lintas",
-    title: "Armada Bertemu Kemacetan Menuju TPST",
+    kicker: "15.00 WIB",
+    title: "Armada bertemu kepadatan lalu lintas menuju TPST",
     statusNote: "Beban Menengah (55%)",
     pct: 55,
     riskTag: "RAWAN ANTRE",
     riskClass: "badge-warning",
     summary:
-      "Jika semua truk dikirim bersamaan di jam padat, antrean cepat terbentuk dan jumlah perjalanan (ritase) per truk menurun.",
+      "Jika semua truk dikirim bersamaan di jam padat, antrean cepat terbentuk dan jumlah perjalanan (ritase) harian per truk menurun.",
   },
   {
     id: "malam",
     timeLabel: "Malam",
-    kicker: "23.59 WIB · Antisipasi Besok",
-    title: "Kosongkan Lebih Awal Sebelum Hujan atau Acara",
+    kicker: "23.59 WIB",
+    title: "Kosongkan lebih awal sebelum hujan atau acara besok",
     statusNote: "Puncak Harian (95%)",
     pct: 95,
     riskTag: "SIAGA H-1",
@@ -59,35 +59,28 @@ export default function HomeAccumulationInteractive() {
   const current = STAGES[selectedIdx];
 
   return (
-    <section aria-labelledby="accumulation-heading">
+    <section aria-labelledby="accumulation-heading" style={{ paddingTop: 32, borderTop: "1px solid var(--border-primary)" }}>
       <div
         style={{
           display: "flex",
           flexWrap: "wrap",
           justifyContent: "space-between",
           alignItems: "flex-end",
-          gap: 12,
-          marginBottom: 14,
+          gap: 14,
+          marginBottom: 24,
         }}
       >
-        <div>
+        <div style={{ maxWidth: 640 }}>
           <span className="page-kicker">Visualisasi Ritme Harian</span>
           <h2
             id="accumulation-heading"
-            style={{ fontSize: 18, fontWeight: 700, color: "var(--text-heading)", margin: 0 }}
+            style={{ fontSize: "clamp(20px, 2.4vw, 24px)", fontWeight: 700, color: "var(--text-heading)", margin: 0, letterSpacing: "-0.015em" }}
           >
-            Kenapa Pembagian Jam Angkut Pagi, Siang, dan Malam Sangat Berpengaruh?
+            Mengapa pembagian jam angkut Pagi, Siang, dan Malam sangat berpengaruh?
           </h2>
-          <p style={{ fontSize: 13, color: "var(--text-secondary)", margin: "4px 0 0" }}>
-            Pilih waktu di sebelah kanan untuk melihat ilustrasi perubahan beban TPS sepanjang hari.
-          </p>
         </div>
 
-        <div
-          role="tablist"
-          aria-label="Pilih waktu harian"
-          className="grid grid-cols-3 gap-2 w-full sm:w-auto"
-        >
+        <div role="tablist" aria-label="Pilih waktu harian" style={{ display: "flex", gap: 8 }}>
           {STAGES.map((stage, idx) => {
             const active = idx === selectedIdx;
             return (
@@ -106,28 +99,24 @@ export default function HomeAccumulationInteractive() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.35fr] gap-4 items-stretch">
-        {/* Panel Visual Meter */}
-        <div className="card flex flex-col justify-between gap-4 h-full">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-8 items-start">
+        {/* Kiri: Meter Visual Beban Terbuka Tanpa Card Berat */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+            <span style={{ fontSize: 12, fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+              Ilustrasi Kepadatan TPS ({current.kicker})
+            </span>
+            <span className={`badge ${current.riskClass}`}>{current.riskTag}</span>
+          </div>
+
+          <div style={{ fontSize: 28, fontWeight: 700, color: "var(--text-heading)", lineHeight: 1.15 }}>
+            {current.statusNote}
+          </div>
+
           <div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 14 }}>
-              <span style={{ fontSize: 11.5, fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                Ilustrasi Kepadatan TPS
-              </span>
-              <span className={`badge ${current.riskClass}`}>{current.riskTag}</span>
-            </div>
-
-            <div style={{ fontSize: 24, fontWeight: 700, color: "var(--text-heading)", lineHeight: 1.2 }}>
-              {current.statusNote}
-            </div>
-            <div style={{ fontSize: 12.5, color: "var(--text-secondary)", marginTop: 4 }}>
-              {current.kicker}
-            </div>
-
             <div
               aria-hidden="true"
               style={{
-                marginTop: 18,
                 height: 14,
                 background: "var(--bg-input)",
                 borderRadius: "var(--radius-full)",
@@ -149,69 +138,63 @@ export default function HomeAccumulationInteractive() {
                 }}
               />
             </div>
-
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "var(--text-muted)", marginTop: 6 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, color: "var(--text-muted)", marginTop: 6 }}>
               <span>Pagi (Ringan)</span>
               <span>Siang (Padat)</span>
               <span>Malam (Siaga H-1)</span>
             </div>
           </div>
 
-          <div className="flex flex-col gap-3">
-            <div
-              style={{
-                padding: "12px 14px",
-                borderRadius: "var(--radius-md)",
-                background: "var(--bg-input)",
-                border: "1px solid var(--border-primary)",
-                fontSize: 13,
-                color: "var(--text-secondary)",
-                lineHeight: 1.55,
-              }}
-            >
-              {current.summary}
-            </div>
-            <Link href="/dashboard?skenario=hujan_lebat" className="btn btn-primary w-full">
-              Lihat Simulasi Antisipasi Hujan di Dasbor
+          <p style={{ fontSize: 13.5, color: "var(--text-secondary)", lineHeight: 1.6, margin: 0 }}>
+            {current.summary}
+          </p>
+
+          <div>
+            <Link href="/dashboard?skenario=hujan_lebat" className="btn btn-primary btn-sm">
+              Uji Skenario Hujan Lebat di Dasbor
             </Link>
           </div>
         </div>
 
-        {/* 3 Kartu Tahap Waktu */}
-        <div className="grid grid-cols-1 gap-3 h-full">
+        {/* Kanan: 3 Baris Editorial Interaktif (Tanpa Kotak Kartu) */}
+        <div style={{ display: "flex", flexDirection: "column" }}>
           {STAGES.map((stage, idx) => {
             const active = idx === selectedIdx;
             return (
               <button
                 key={stage.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setSelectedIdx(idx)}
                 style={{
                   textAlign: "left",
                   width: "100%",
-                  background: active ? "var(--bg-card-hover)" : "var(--bg-card)",
-                  border: active ? "1.5px solid var(--accent-green)" : "1px solid var(--border-primary)",
-                  borderRadius: "var(--radius-lg)",
-                  padding: "15px 18px",
+                  background: "transparent",
+                  border: "none",
+                  borderLeft: active ? "2.5px solid var(--accent-green)" : "2px solid var(--border-primary)",
+                  borderBottom: "1px solid var(--border-primary)",
+                  padding: "16px 0 16px 18px",
                   cursor: "pointer",
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "center",
-                  transition: "border-color 0.18s ease, background-color 0.18s ease",
+                  transition: "border-color 0.16s ease",
                 }}
               >
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                  <span style={{ fontSize: 11.5, fontWeight: 700, color: active ? "var(--accent-green)" : "var(--text-muted)" }}>
-                    {stage.kicker}
+                  <span style={{ fontSize: 12, fontWeight: 700, color: active ? "var(--accent-green)" : "var(--text-muted)" }}>
+                    {stage.timeLabel} · {stage.kicker}
                   </span>
                   <span className={`badge ${stage.riskClass}`}>{stage.riskTag}</span>
                 </div>
-                <div style={{ fontSize: 14.5, fontWeight: 700, color: "var(--text-heading)", marginTop: 4 }}>
+                <div
+                  style={{
+                    fontSize: 15,
+                    fontWeight: 700,
+                    color: active ? "var(--text-heading)" : "var(--text-secondary)",
+                    marginTop: 5,
+                    lineHeight: 1.4,
+                  }}
+                >
                   {stage.title}
                 </div>
-                <p style={{ fontSize: 12.5, color: "var(--text-secondary)", margin: "5px 0 0", lineHeight: 1.5 }}>
-                  {stage.summary}
-                </p>
               </button>
             );
           })}
