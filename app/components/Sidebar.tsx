@@ -3,13 +3,12 @@
 import { useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, LayoutDashboard, BarChart3, Newspaper, Recycle, Sun, Moon } from "lucide-react";
+import { Home, LayoutDashboard, BarChart3, Recycle, Sun, Moon } from "lucide-react";
 
 const navItems = [
   { href: "/", label: "Beranda", icon: Home },
   { href: "/dashboard", label: "Rencana & Simulasi", icon: LayoutDashboard },
   { href: "/analysis", label: "Autopilot", icon: BarChart3 },
-  { href: "/operations", label: "Berita", icon: Newspaper },
 ];
 
 type ThemeMode = "dark" | "light";
@@ -93,7 +92,7 @@ export default function Sidebar() {
 
         <nav
           aria-label="Navigasi utama"
-          className="grid grid-cols-4 md:flex md:flex-col gap-1.5 px-2.5 md:px-3"
+          className="grid grid-cols-3 md:flex md:flex-col gap-1.5 px-2.5 md:px-3"
         >
           {navItems.map((item) => {
             const isActive = pathname === item.href;
